@@ -1,0 +1,179 @@
+@@ shader.vert
+#version 300 es
+precision highp float;
+
+// 宿主需关闭背面剔除：gl.disable(gl.CULL_FACE)。
+// 输入为细分三角网格的 UV；建议每轴至少 160 段。
+layout(location = 0) in vec2 a_uv;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+
+out vec2 v_uv;
+out vec3 v_world;
+out vec3 v_tangent;
+out vec3 v_bitangent;
+
+const float PI = 3.141592653589793;
+
+mat3 rotateX(float a) {
+    float c = cos(a), s = sin(a);
+    return mat3(1.0, 0.0, 0.0,
+                0.0, c, s,
+                0.0, -s, c);
+}
+
+mat3 rotateY(float a) {
+    float c = cos(a), s = sin(a);
+    return mat3(c, 0.0, -s,
+                0.0, 1.0, 0.0,
+                s, 0.0, c);
+}
+
+void main() {
+    vec2 uv = a_uv;
+    float sx = sin(PI * uv.x);
+    float sy = sin(PI * uv.y);
+
+    // 边界处高度与斜率归零，保留完整矩形外轮廓。
+    float wx = sx * sx;
+    float wy = sy * sy;
+    float dx = PI * sin(2.0 * PI * uv.x);
+    float dy = PI * sin(2.0 * PI * uv.y);
+
+    float k = 2.0 * PI * 9.0;
+    float ripple = sin(k * uv.x);
+    float profile = 0.25 + 0.085 * ripple;
+    float h = wx * wy * profile;
+    float hu = wy * (dx * profile
+             + wx * 0.085 * k * cos(k * uv.x));
+    float hv = wx * dy * profile;
+
+    vec3 p = vec3((uv.x - 0.5) * 3.0,
+                  (uv.y - 0.5) * 2.15, h);
+
+    mat3 rotation = rotateY(-0.35 + 0.08 * sin(u_time * 0.2))
+                  * rotateX(-0.40);
+
+    v_uv = uv;
+    v_world = rotation * p;
+    v_tangent = rotation * vec3(3.0, 0.0, hu);
+    v_bitangent = rotation * vec3(0.0, 2.15, hv);
+
+    float aspect = max(u_resolution.x, 1.0)
+                 / max(u_resolution.y, 1.0);
+    float focal = 2.41421356237;
+    float distanceToCamera = 4.7 * max(1.0, 1.0 / aspect);
+    vec3 viewPosition = v_world - vec3(0.0, 0.0, distanceToCamera);
+
+    const float nearPlane = 0.1;
+    const float farPlane = 100.0;
+    gl_Position = vec4(
+        focal * viewPosition.x / aspect,
+        focal * viewPosition.y,
+        -(farPlane + nearPlane) / (farPlane - nearPlane)
+            * viewPosition.z
+        - 2.0 * farPlane * nearPlane / (farPlane - nearPlane),
+        -viewPosition.z
+    );
+}
+@@ shader.frag
+#version 300 es
+precision highp float;
+
+// 输出为直通 alpha；透明合成可使用 SRC_ALPHA, ONE_MINUS_SRC_ALPHA。
+// 颜色贴图须按普通 RGBA 上传，本 shader 显式执行 sRGB 解码。
+// u_aux.r 控制残留釉层，u_aux.g 控制粗糙度。
+uniform vec2 u_resolution;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+
+in vec2 v_uv;
+in vec3 v_world;
+in vec3 v_tangent;
+in vec3 v_bitangent;
+
+out vec4 fragColor;
+
+vec3 srgbToLinear(vec3 c) {
+    return mix(c / 12.92,
+               pow((c + 0.055) / 1.055, vec3(2.4)),
+               step(vec3(0.04045), c));
+}
+
+vec3 linearToSrgb(vec3 c) {
+    c = max(c, vec3(0.0));
+    return mix(12.92 * c,
+               1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+               step(vec3(0.0031308), c));
+}
+
+vec3 safeNormalize(vec3 v) {
+    return v * inversesqrt(max(dot(v, v), 1e-8));
+}
+
+void main() {
+    // 纬向密铺，相邻织行错开半个纹理周期。
+    vec2 grid = v_uv * vec2(24.0, 42.0);
+    float row = floor(grid.y);
+    vec2 texUV = grid + vec2(0.5 * mod(row, 2.0), 0.0);
+
+    // 显式梯度避免错行边界触发错误的 mip 选择。
+    vec2 gx = dFdx(grid);
+    vec2 gy = dFdy(grid);
+    vec4 colorSample = textureGrad(u_color, texUV, gx, gy);
+    vec4 control = textureGrad(u_aux, texUV, gx, gy);
+    float depth = clamp(textureGrad(u_depth, texUV, gx, gy).r, 0.0, 1.0);
+
+    vec3 normalTS = textureGrad(u_normal, texUV, gx, gy).rgb * 2.0 - 1.0;
+    if (dot(normalTS, normalTS) < 1e-6) {
+        normalTS = vec3(0.0, 0.0, 1.0);
+    }
+    normalTS = normalize(normalTS);
+
+    // 用变形后的偏导构建正交切线框架，而非使用平板法线。
+    vec3 T = safeNormalize(v_tangent);
+    vec3 B = safeNormalize(v_bitangent - T * dot(T, v_bitangent));
+    vec3 N = safeNormalize(cross(T, B));
+    vec3 normalWorld = safeNormalize(mat3(T, B, N) * normalTS);
+    normalWorld *= gl_FrontFacing ? 1.0 : -1.0;
+
+    float aspect = max(u_resolution.x, 1.0)
+                 / max(u_resolution.y, 1.0);
+    vec3 camera = vec3(0.0, 0.0, 4.7 * max(1.0, 1.0 / aspect));
+    vec3 V = safeNormalize(camera - v_world);
+    vec3 L = normalize(vec3(-0.5, 0.7, 1.0));
+    vec3 H = safeNormalize(L + V);
+
+    vec3 pigment = srgbToLinear(colorSample.rgb);
+    float glaze = smoothstep(0.35, 0.75, control.r);
+    vec3 exposedClay = mix(pigment, vec3(0.23, 0.16, 0.105), 0.48);
+    vec3 albedo = mix(exposedClay, pigment, glaze);
+
+    float roughness = mix(0.88, 0.40, glaze);
+    roughness = clamp(roughness + 0.15 * (control.g - 0.5), 0.3, 0.98);
+    float occlusion = mix(1.0, 0.74, depth);
+
+    float hemisphere = 0.5 + 0.5 * normalWorld.y;
+    vec3 ambient = mix(vec3(0.15, 0.115, 0.085),
+                       vec3(0.52, 0.64, 0.80), hemisphere);
+
+    float NoL = max(dot(normalWorld, L), 0.0);
+    float NoV = max(dot(normalWorld, V), 0.0);
+    float exponent = max(2.0 / pow(roughness, 4.0) - 2.0, 2.0);
+    float specular = pow(max(dot(normalWorld, H), 0.0), exponent)
+                   * (exponent + 2.0) / 25.13274123 * NoL;
+
+    vec3 rimDirection = normalize(vec3(0.8, 0.3, -0.45));
+    float rim = pow(1.0 - NoV, 3.5)
+              * smoothstep(-0.25, 0.8, dot(normalWorld, rimDirection));
+
+    vec3 lit = albedo * (ambient * occlusion + vec3(1.05, 0.91, 0.75) * NoL);
+    lit += vec3(1.0, 0.93, 0.82) * specular * mix(0.018, 0.065, glaze);
+    lit += vec3(0.40, 0.62, 0.85) * rim * 0.55;
+
+    lit = lit / (vec3(1.0) + lit);
+    fragColor = vec4(linearToSrgb(lit), clamp(colorSample.a, 0.0, 1.0));
+}

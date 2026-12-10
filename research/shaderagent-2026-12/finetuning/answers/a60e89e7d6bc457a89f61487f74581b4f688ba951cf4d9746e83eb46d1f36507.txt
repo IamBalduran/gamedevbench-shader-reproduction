@@ -1,0 +1,152 @@
+@@ init.frag
+```glsl
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+
+out vec4 fragColor;
+
+void main() {
+    // R: excitation; G: recovery. B/A are reserved.
+    vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution)
+           / max(u_resolution.y, 1.0);
+
+    float curve = 0.12 * sin(5.0 * p.y + 0.35 * u_time)
+                + 0.20 * p.y * p.y - 0.10;
+    float distanceToStrip = abs(p.x - curve);
+    float aa = 1.5 / max(u_resolution.y, 1.0);
+    float excitation = 0.95 *
+        (1.0 - smoothstep(0.022, 0.022 + aa, distanceToStrip));
+
+    fragColor = vec4(excitation, 0.0, 0.0, 1.0);
+}
+```
+
+@@ step.frag
+```glsl
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 u_resolution;
+uniform sampler2D u_buffer;
+uniform sampler2D u_depth;
+
+out vec4 fragColor;
+
+const float DEPTH_THRESHOLD = 0.025;
+const float DT = 0.20;
+const float DIFFUSION = 0.80;
+
+float depthAt(ivec2 p) {
+    return texture(u_depth,
+        (vec2(p) + 0.5) / u_resolution).r;
+}
+
+float neighborExcitation(
+    ivec2 p, ivec2 offset, ivec2 size,
+    float centerDepth, float centerExcitation
+) {
+    ivec2 q = p + offset;
+
+    // Image edges and depth discontinuities are zero-flux boundaries.
+    if (any(lessThan(q, ivec2(0))) ||
+        any(greaterThanEqual(q, size))) {
+        return centerExcitation;
+    }
+
+    if (abs(depthAt(q) - centerDepth) > DEPTH_THRESHOLD) {
+        return centerExcitation;
+    }
+
+    // Exact state reads, independent of the texture's filtering mode.
+    return texelFetch(u_buffer, q, 0).r;
+}
+
+void main() {
+    ivec2 size = textureSize(u_buffer, 0);
+    ivec2 p = ivec2(gl_FragCoord.xy);
+    vec2 state = texelFetch(u_buffer, p, 0).rg;
+    float u = state.r;
+    float v = state.g;
+    float depth = depthAt(p);
+
+    // Grid spacing is one simulation texel.
+    float laplacian =
+        neighborExcitation(p, ivec2( 1, 0), size, depth, u) +
+        neighborExcitation(p, ivec2(-1, 0), size, depth, u) +
+        neighborExcitation(p, ivec2( 0, 1), size, depth, u) +
+        neighborExcitation(p, ivec2( 0,-1), size, depth, u) -
+        4.0 * u;
+
+    // Excitable activator with a slower, local recovery variable.
+    // Both derivatives use the previous state (explicit Euler).
+    float du = DIFFUSION * laplacian
+             + 3.5 * u * (1.0 - u) * (u - 0.16) - v;
+    float dv = 0.08 * (u - 0.80 * v);
+
+    fragColor = vec4(u + DT * du, v + DT * dv, 0.0, 1.0);
+}
+```
+
+@@ display.frag
+```glsl
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 u_resolution;
+uniform sampler2D u_buffer;
+uniform sampler2D u_color;
+
+out vec4 fragColor;
+
+vec3 srgbToLinear(vec3 c) {
+    c = clamp(c, 0.0, 1.0);
+    return mix(
+        c / 12.92,
+        pow((c + 0.055) / 1.055, vec3(2.4)),
+        step(vec3(0.04045), c)
+    );
+}
+
+vec3 linearToSrgb(vec3 c) {
+    c = max(c, vec3(0.0));
+    return mix(
+        12.92 * c,
+        1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+        step(vec3(0.0031308), c)
+    );
+}
+
+vec3 transfer(float excitation) {
+    float x = clamp(excitation, 0.0, 1.0);
+    vec3 cold = srgbToLinear(vec3(0.025, 0.045, 0.105));
+    vec3 cyan = srgbToLinear(vec3(0.025, 0.68, 0.76));
+    vec3 warm = srgbToLinear(vec3(1.0, 0.91, 0.62));
+
+    if (x < 0.45) {
+        return mix(cold, cyan, smoothstep(0.0, 0.45, x));
+    }
+    return mix(cyan, warm, smoothstep(0.45, 1.0, x));
+}
+
+void main() {
+    vec2 uv = gl_FragCoord.xy / u_resolution;
+    float excitation = texelFetch(
+        u_buffer, ivec2(gl_FragCoord.xy), 0).r;
+    vec4 base = texture(u_color, uv);
+
+    vec3 color = transfer(excitation);
+    color = mix(color, srgbToLinear(base.rgb), 0.06);
+
+    // sRGB, straight alpha; preserve the spatially varying input alpha.
+    fragColor = vec4(
+        clamp(linearToSrgb(color), 0.0, 1.0),
+        base.a
+    );
+}
+```

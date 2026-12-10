@@ -1,0 +1,22 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+vec3 materialProfile(vec2 p){
+    float d=min(abs(p.x-.37),abs(p.x+.37));float groove=1.-smoothstep(.012,.026,d);
+    float face=1.-smoothstep(.0,.13,abs(p.y));return vec3(.18+.33*groove+.36*face,.70*groove,.43*face);
+}
+vec3 albedo(vec2 p){vec3 profile=materialProfile(p);return mix(pow(vec3(0.25,0.18,0.062),vec3(2.2)),pow(vec3(0.86,0.66,0.28),vec3(2.2)),profile.x);}
+vec3 micro(vec2 p){float a=dot(p,vec2(.8,.47)),b=dot(p,vec2(-.47,.68));float groove=1.-smoothstep(-.39,-.10,min(a,b));return vec3(.14+.32*groove,.38*groove,.11+.19*groove);}
+vec3 shade(vec2 p,vec3 N,vec3 V){vec3 L=normalize(vec3(.69,.55,.9)),H=normalize(L+V);float d=dot(N,L);vec3 spec=mix(vec3(.12),vec3(.98),pow(dot(N,H),24.));return albedo(p)*(.24+.44*d)+spec*pow(d,5.);}
+vec3 surface(vec2 p,vec2 t){vec3 N=normalize(vec3(-.34+.13*sin(u_time*.4),.72,dot(t,.7))*.84);vec3 V=normalize(vec3(.46,-.26,.83));return shade(p,N,V);}
+void main(){
+    vec2 v=(2.*gl_FragCoord.xy-u_resolution)/max(u_resolution.y,1.);
+    vec2 p=mat2(.94,-.34,.34,.94)*v;
+    p*=.90;
+    vec3 c=surface(p,mat2(1.1,-.1,-.1,1.1)*v);
+    fragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);
+}

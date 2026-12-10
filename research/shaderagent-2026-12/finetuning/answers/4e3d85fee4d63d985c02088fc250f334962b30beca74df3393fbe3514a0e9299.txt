@@ -1,0 +1,68 @@
+@@ init.frag
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+vec4 getFromBuffer(ivec2 k){return texelFetch(u_buffer,k,0);}
+vec4 putInBuffer(ivec2 k,vec4 v){return texelFetch(u_buffer,k,0);}
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution;ivec2 grid=ivec2(uv*u_resolution);
+    vec2 cell=fract(fract(vec2(grid)+.5)/fract(vec2(grid+1)+.5));
+    vec2 field=vec2(.12+.34*cell.x+.19*sin(4.*cell.y),.12+.34*cell.y);
+    fragColor=vec4(field,0.,1.);
+}
+@@ step.frag
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+vec4 getFromBuffer(ivec2 k){return texelFetch(u_buffer,k,0);}
+vec4 putInBuffer(ivec2 k,vec4 v){return texelFetch(u_buffer,k,0);}
+ivec2 safe(ivec2 k,int w,int h){return ivec2(clamp(k.xy,ivec2(0),ivec2(w,h)));}
+void main(){
+    ivec2 k=ivec2(gl_FragCoord.xy),size=ivec2(u_resolution);
+    vec4 state=getFromBuffer(k);
+    vec2 field=state.rg;
+    vec2 lap=vec2(
+        getFromBuffer(safe(k+ivec2(1,0),size.x,size.y)).rg-field,
+        getFromBuffer(safe(k-ivec2(1,0),size.x,size.y)).rg-field
+    )+.5*vec2(
+        getFromBuffer(safe(k+ivec2(0,1),size.x,size.y)).rg-field,
+        getFromBuffer(safe(k-ivec2(0,1),size.x,size.y)).rg-field
+    );
+    vec2 nextField=field+.16*lap;
+    fragColor=vec4(nextField,0.,1.);
+}
+@@ display.frag
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+vec4 getFromBuffer(ivec2 k){return texelFetch(u_buffer,k,0);}
+vec4 putInBuffer(ivec2 k,vec4 v){return texelFetch(u_buffer,k,0);}
+ivec2 safe(ivec2 k,int w,int h){return ivec2(clamp(k.xy,ivec2(0),ivec2(w,h)));}
+void main(){
+    ivec2 k=ivec2(gl_FragCoord.xy),size=ivec2(u_resolution);
+    vec4 state=getFromBuffer(k);
+    vec2 field=state.rg;
+    vec2 p=(k+vec2(.5,0.5))/vec2(u_resolution);
+    vec2 domain=vec2(.009,.045);
+    vec2 fieldRange=vec2(.005,.035);
+    vec2 level=mix(vec2(0.,.12),vec2(.76,.84),smoothstep(fieldRange,field+vec2(.002),fieldRange+vec2(.002)));
+    float aa=max(.72/u_resolution.x,.72/u_resolution.y);
+    float w=clamp(.5+field.x,0.,1.);
+    float band=1.-smoothstep(-aa,aa,cos(6.28318*(p.x*13.+p.y*7.)*13.+4.*w));
+    fragColor=vec4(mix(vec3(.055,.10,.16),level+vec3(0.,.035,.012),band),1.);
+}

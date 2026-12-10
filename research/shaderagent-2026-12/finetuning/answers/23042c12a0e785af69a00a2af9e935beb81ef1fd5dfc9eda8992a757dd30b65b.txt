@@ -1,0 +1,40 @@
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform vec4 u_input;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+vec2 uv=gl_FragCoord.xy/u_resolution;
+float boxDist(vec2 p,vec2 halfSize){return length(max(abs(p)-halfSize,vec2(0)))-.045;}
+vec2 field(vec2 p){
+    float window=1.-smoothstep(0.385,0.395,length(p-vec2(0.5,0.5)));
+    vec2 q=p-vec2(0.5,0.5);
+    float aperture=length(q-vec2(u_input.xy-0.5));
+    float hole=1.-smoothstep(0.10,0.38,aperture);
+    float beam=exp(-120.*min(segmentDist(p,vec2(0.5,0.5),vec2(0.5,0.1)),segmentDist(p,vec2(0.5,0.5),vec2(0.5,0.9))));
+    return vec2(window*(1.-0.42*beam)*hole,aperture);
+}
+vec2 domainPoint(){
+    vec2 p=(gl_FragCoord.xy-.5*u_resolution)/u_resolution.y;
+    return p;
+}
+vec2 mapUv(vec2 p){
+    return (p+vec2(0.5))*2.0/u_resolution;
+}
+vec3 pigmentField(vec2 fieldUv){
+    float d=segmentDist(fieldUv,vec2(0.5,0.5),vec2(0.5,0.9));
+    float rim=1.-smoothstep(0.008,0.022,d);
+    return mix(vec3(0.18,0.18,0.2),vec3(1.,0.58,0.12),field.x)+rim*vec3(0.1,0.12,0.16);
+}
+vec3 shadeField(vec2 fieldUv,vec2 gradient){
+    return pigmentField(fieldUv);
+}
+void main(){
+    vec2 p=domainPoint();
+    vec2 fieldUv=mapUv(p);
+    vec2 gradient=vec2(dFdx(field(fieldUv).x),dFdy(field(fieldUv).y));
+    fragColor=vec4(shadeField(fieldUv,gradient),1.);
+}

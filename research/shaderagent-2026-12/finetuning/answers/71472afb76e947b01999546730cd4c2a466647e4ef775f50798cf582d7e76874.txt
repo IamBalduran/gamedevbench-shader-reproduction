@@ -1,0 +1,10 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt) {
+    ivec2 size = textureSize(history, 0);
+    ivec2 left = cell.x > 0 ? cell - ivec2(1, 0) : cell;
+    ivec2 right = cell.x < size.x - 1 ? cell + ivec2(1, 0) : cell;
+    vec4 l = texelFetch(history, left, 0);
+    vec4 r = texelFetch(history, right, 0);
+    float a = gesture.z > 0.5 ? max(l.r, r.r) : l.r;
+    float b = gesture.z > 0.5 ? min(l.r, r.r) : r.r;
+    return vec4(a, b, b, 1.0);
+}

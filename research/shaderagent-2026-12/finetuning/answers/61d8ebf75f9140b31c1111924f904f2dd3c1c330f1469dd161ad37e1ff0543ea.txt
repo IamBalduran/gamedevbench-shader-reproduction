@@ -1,0 +1,20 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt) {
+    vec2 pos = (vec2(cell) + 0.5) / vec2(textureSize(history, 0));
+    vec2 dx = vec2(1.0, 0.0) / vec2(textureSize(history, 0));
+    vec2 dy = vec2(0.0, 1.0) / vec2(textureSize(history, 0));
+    vec4 prev = texelFetch(history, cell, 0);
+    float r = prev.r;
+    float g = prev.g;
+    float lap = 0.0;
+    for (int j = -1; j <= 1; ++j) {
+        for (int i = -1; i <= 1; ++i) {
+            vec4 n = texelFetch(history, cell + ivec2(i, j), 0);
+            lap += n.r - r;
+        }
+    }
+    float next = r + 0.89 * (r - g) + 0.19 * lap;
+    if (length(pos - gesture.xy) <= 0.095 && gesture.z > 0.5) {
+        next += 0.18 * gesture.w;
+    }
+    return vec4(next, r, 0.0, 1.0);
+}

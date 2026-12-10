@@ -1,0 +1,32 @@
+#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_resolution;
+uniform vec4 u_input;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float segmentDist(vec2 p, vec2 a, vec2 b) {
+    vec2 ab = b - a;
+    return length(p - a - ab * clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0));
+}
+
+void main() {
+    vec2 uv = gl_FragCoord.xy / u_resolution;
+    vec2 p = uv * 2.0 - 1.0;
+    vec2 a = u_input.xy * 2.0 - 1.0;
+    vec2 b = u_input.zw * 2.0 - 1.0;
+    float d = segmentDist(p, a, b);
+    float aa = 0.035;
+    float aa2 = aa * aa;
+    float d2 = d * d;
+    float aaWidth = 0.02;
+    float aaWeight = 1.0 - smoothstep(aaWidth * aaWidth, aaWidth * aaWidth, d2 / aa2);
+    float fill = smoothstep(aa2, aa2 + 0.001, d2);
+    float dotFill = 1.0 - smoothstep(0.001, 0.01, d);
+    float dotEdge = smoothstep(0.005, 0.015, d);
+    float dot = (1.0 - fill) * dotFill * dotEdge;
+    float h = mix(0.04, 0.05, 0.07, fill) * (1.0 - aaWeight) + mix(0.0, 0.8, 0.3, fill) * aaWeight;
+    h += dot;
+    fragColor = vec4(h, h, h, 1.0);
+}

@@ -1,0 +1,45 @@
+@@ init.frag
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+void main(){vec2 uv=gl_FragCoord.xy/u_resolution;float phase=uv.x*29.+3.5*sin(uv.y*7.);float envelope=.18+.74*cos(phase)*cos(phase);vec3 state=vec3(uv,envelope);fragColor=vec4(state,1.);}
+@@ step.frag
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+vec3 field(vec3 v,float t){vec2 k=fract(v.xy*vec2(17.1,11.7))+.5;float d=length(fract(k+.25)-.5);float membrane=.5+.5*cos(13.*d-4.*sin(t*.8));return vec3(v.z,.15+.35*membrane,.16*(1.-membrane));}
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution;vec4 bufferColor=texture(u_buffer,uv);
+    vec3 state=bufferColor.rgb;
+    vec3 advance=field(state,u_time);
+    fragColor=vec4(advance,1.);
+}
+@@ display.frag
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+vec2 field(vec3 v){
+    float k=round(v.x*17.+v.y*9.);float field=.1+.8*pow(sin(.55*k+1.7),4.);
+    return vec2(clamp(field,0.,1.),.24+.45*field);
+}
+vec3 rgbField(vec2 xy){float a=smoothstep(.10,.46,field(xy).x);return mix(vec3(.035,.11,.13),mix(vec3(.095,.79,.89),vec3(1.),smoothstep(.40,.80,a)),.28+.72*a);}
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution;vec3 tape=rgbField(field(uv));
+    vec3 restored=clamp(field(texture(u_buffer,uv).rg),0.,1.);
+    fragColor=vec4(mix(tape,restored,.32+.58*uv.y),1.);
+}

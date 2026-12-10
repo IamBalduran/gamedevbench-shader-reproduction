@@ -1,0 +1,28 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k,ivec2 size){return (vec2(k)+.5-.5*size)/min(size.x,size.y);}
+const vec2 uv=gl_FragCoord.xy/u_resolution;
+vec3 materialProfile(vec2 p){
+    float r=length((p-vec2(.5,.51))*u_resolution/vec2(.55,.57));
+    float band=1.-smoothstep(.39,.43,r);
+    float dets=band*(.12+.36*hash21(ivec2(4,0)));
+    float roll=exp(-60.*abs(r-.43));
+    return vec3(.13+.33*roll+.33*dets,.69*roll+.19*band,.31*roll);
+}
+
+vec3 shadeMaterial(vec2 p,vec3 profile){return vec3(.13+.36*profile.r+.25*exp(-60.*length(p-vec2(.5))));}
+void main(){
+    vec2 p=plane(ivec2(gl_FragCoord.xy),ivec2(u_resolution));
+    vec3 profile=materialProfile(p);
+    vec3 pigment=shadeMaterial(p,profile);
+    vec3 ambient=mix(vec3(.045,.055,.065),pigment,.22);
+    vec3 light=vec3(1.0,0.89,0.69);
+    float dote=dot(normalize(profile),normalize(light));
+    vec3 spec=mix(vec3(.18,.14,.085),vec3(.77,.58,.26),pow(dote,32.));
+    fragColor=vec4(mix(ambient,spec+.40*profile.g,clamp(dote,.10,1.0)),1.);
+}

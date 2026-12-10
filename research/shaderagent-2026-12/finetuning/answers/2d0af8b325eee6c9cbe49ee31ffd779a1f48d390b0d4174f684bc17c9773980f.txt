@@ -1,0 +1,91 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x+q.y)*q.z);
+}
+
+float noise2(vec2 p) {
+    vec2 i=floor(p), f=fract(p), t=f*f*(3.0-2.0*f);
+    return mix(mix(hash21(i),hash21(i+vec2(1,0)),t.x),
+               mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),t.x),t.y);
+}
+
+mat2 turn(float a) {
+    float c=cos(a),s=sin(a);
+    return mat2(c,s,-s,c);
+}
+
+float fbm4(vec2 p) {
+    float v=0.0;
+    float amplitude=.54;
+    mat2 r=turn(.61);
+    for (int i=0;i<4;i++) {
+        v+=amplitude*noise2(p);
+        p=r*p*2.03+vec2(13.4,8.1);
+        amplitude*=.46;
+    }
+    return v;
+}
+
+vec3 materialProfile(vec2 p) {
+vec2 q=turn(.63)*p*vec2(13.,19.);
+q.x+=.5*mod(floor(q.y),2.);
+vec2 f=abs(fract(q)-.5);
+float d=length(max(f-vec2(.25,.08),0.))-.105;
+float slot=1.-smoothstep(-.04,.035,d);
+float rim=1.-smoothstep(.87,.93,d);
+return vec3(.12+.70*slot+.1*rim,.72*slot+.18*rim,slot);
+}
+
+void main() {
+    vec2 v=(2.*gl_FragCoord.xy-u_resolution)/max(u_resolution.y,1.);
+    vec3 P,N;
+    vec2 uv;
+    float mask;
+    { 
+    float x=v.x/.68,z=sqrt(max(1.-x*x,.0001));
+    N=normalize(vec3(x,0.,z));P=vec3(.68*N.x,v.y,.68*N.z);
+    uv=vec2(atan(N.x,N.z)/1.570796,v.y/.84);
+    vec2 a=max(fwidth(v),vec2(.001));
+    mask=(1.-smoothstep(.68-a.x,.68+a.x,abs(v.x)))*(1.-smoothstep(.84-a.y,.84+a.y,abs(v.y))); }
+    vec3 profile=materialProfile(uv*.57);
+    vec3 pigment=mix(pow(vec3(0.25,.18,.062),vec3(2.2)),pow(vec3(.86,.66,.28),vec3(2.2)),clamp(profile.x,0.,1.));
+    float metallic=.89;
+    float rough=clamp(.17+.28*profile.z,.13,.86);
+    { 
+    float grain=fbm4(5.*uv+1.7);
+    float dirt=clamp(.30+.37*N.y+.62*grain-.52*profile.y,0.,1.);
+    dirt=smoothstep(.23,.67,dirt);
+    pigment=mix(pigment,vec3(.25,.21,.157),.79*dirt);
+    rough=mix(rough,.86,dirt); metallic*=1.-dirt;
+    profile.y=mix(profile.y,.20+.14*grain,.56*dirt); }
+    rough=clamp(rough,.105,.94);
+    vec3 dx=dFdx(P),dy=dFdy(P),r1=cross(dy,N),r2=cross(N,dx);
+    float det=dot(dx,r1);
+    vec3 slope=(r1*dFdx(profile.y)+r2*dFdy(profile.y))*sign(det)/max(abs(det),1.e-7);
+    N=normalize(N-.041*slope/(1.+.038*length(slope)));
+    vec3 V=vec3(0.,0.,1.);
+    vec3 L=normalize(vec3(-.52+.19*sin(.43*u_time),.61,.72));
+    vec3 H=normalize(V+L);
+    float Nl=max(dot(N,L),0.),Nv=clamp(dot(N,V),.015,1.);
+    float Nh=clamp(dot(N,H),0.,1.),Vh=clamp(dot(V,H),0.,1.);
+    vec3 F0=mix(vec3(.04),pigment,metallic),shaded;
+    { 
+    vec3 back=normalize(vec3(.73,.35,-.56));
+    float backWrap=clamp((dot(N,back)+.49)/1.49,0.,1.);
+    float grazing=pow(1.-Nv,mix(4.,1.2,rough));
+    float lobe=pow(Nh,mix(112.,8.,rough));
+    vec3 rimTint=mix(vec3(.65,.79,.97),sqrt(pigment),.36+.28*metallic);
+    shaded=pigment*(.20+.71*Nl)*(1.-.45*metallic)+F0*(.22+1.7*lobe)*Nl
+           +rimTint*(.08+.98*backWrap)*grazing; }
+    shaded=max(shaded,vec3(0.));
+    shaded=(1.20*shaded)/(.74+1.20*shaded);
+    vec3 bg=mix(vec3(.036,.047,.058),vec3(.095,.11,.115),clamp(.52+.27*v.y,0.,1.));
+    fragColor=vec4(pow(mix(bg,shaded,mask),vec3(1./2.2)),1.);
+}

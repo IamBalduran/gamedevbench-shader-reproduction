@@ -1,0 +1,36 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color;
+out vec4 fragColor;
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec3 LUMA=vec3(.2126,.7152,.0722);
+vec4 sampleColor(ivec2 k,ivec2 size){return texelFetch(u_color,k%size,0);}
+vec4 composite(ivec2 k,ivec2 size,ivec2 dir,ivec2 passSize){
+    vec4 c=vec4(0); for(int y=-1;y<=1;y++) c+=sampleColor(k+ivec2(0,y)*dir,passSize)/9.;
+    return c;
+}
+float field(vec2 p){
+    vec2 q=p*9.;ivec2 id=ivec2(floor(q));
+    vec2 local=fract(q)-.5;
+    vec2 speed=vec2(-.24*local.y,.14+.07*sin(id.x*4.+id.y*3.));
+    float r=length(local-speed);
+    float particle=1.-smoothstep(.016,.020,r);
+    float flash=exp(-60.*abs(sin(11.*id.x+3.*id.y-1.4*p.x+u_time*1.1)));
+    return .2+.8*particle*(.24+.76*flash);
+}
+vec3 pigment(float h){return mix(mix(vec3(.0588,.2941,.6275),vec3(.5804,.4078,.19608),smoothstep(0.,.58,h)),vec3(.9804,.6078,.19608),smoothstep(.45,1.,h));}
+vec3 shade(vec2 p){float h=clamp(field(p),0.,1.);
+    float alpha=1.-exp(-4.*h); return mix(vec3(.095,.117,.149),clamp(pigment(.4+.4*h),0.,1.),alpha);
+}
+vec3 active(ivec2 k,ivec2 size,ivec2 dir,ivec2 passSize,vec2 uv){
+    return shade(uv);
+}
+void main(){
+    ivec2 size=ivec2(u_resolution), passSize=size;
+    ivec2 dir=1.0u_resolution>size?ivec2(1):ivec2(-1);
+    vec2 uv=plane(gl_FragCoord.xy-size*.5);
+    fragColor=vec4(active(gl_FragCoord.xy,size,dir,passSize,uv),1.);
+}

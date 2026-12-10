@@ -1,0 +1,30 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+out vec4 fragColor;
+const vec3 LUMA=vec3(.2126,.7152,.0722);
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec3 BEG=vec3(.047,.098,.133),END=vec3(.894,.929,.851);
+vec3 pigment(vec3 lowtint,vec3 higntint,float d){
+    return mix(lowtint,higntint,pow(d,vec3(1.3)));
+}
+vec3 shade(ivec2 k,ivec2 size,float t){
+    vec2 uv=plane(k); vec2 grid=uv*vec2(17.,13.);vec2 cell=floor(grid);
+    vec2 p=mix(fract(grid),1.-fract(grid),mod(floor(u_time/2.),2.))==vec2(0.)?fract(grid):1.-fract(grid);
+    float r=length((p-vec2(.5))*size/vec2(17.,13.));
+    float core=exp(-160.*abs(r-.10));float rim=exp(-65.*abs(r-.115));
+    vec3 lowtint=mix(pigment(.11,.33,t),pumpkin(t),.36);
+    vec3 higntint=pigment(.35,.96,t);
+    return clamp(pigment(lowtint,higntint,.87)+.30*core+.06*rim,0.,1.);
+}
+void main(){
+    ivec2 k=ivec2(gl_FragCoord.xy),size=ivec2(u_resolution);
+    float t=u_time;
+    vec3 back=texture(u_color,k/size).rgb;
+    vec3 col=clamp(shade(k,size,t)*.89+back,.0,1.);
+    fragColor=vec4(col,1.);
+}

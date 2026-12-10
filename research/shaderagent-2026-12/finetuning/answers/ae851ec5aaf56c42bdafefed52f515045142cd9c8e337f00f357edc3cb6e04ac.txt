@@ -1,0 +1,44 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+out vec4 fragColor;
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec3 LUMA=vec3(.2126,.7152,.0722);
+float field(vec2 p){
+    vec2 q=p*10.,id=floor(q);float d=.5;
+    for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+        vec2 k=id+vec2(x,y);float r=.12+.23*hash21(k);
+        vec2 center=fract((k+.5+.12*hash21(k+8.))-q)-.5;
+        float h=r*(.42+.58*hash21(k+3.));
+        float e=length(center)-h;
+        d=min(d,e);float a=r-length(center);
+        if(a<0.)return .09+.22*exp(-60.*e)+.12*exp(-15.*e);
+    }
+    return .18+.35*d+.24*exp(-15.*d*d);
+}
+vec3 pigment(float h){return mix(vec3(.055,.18,.29),vec3(.86,.92,.80),smoothstep(0.,.58,h));}
+vec3 shade(vec2 p){float h=clamp(field(p),0.,1.);
+    vec2 k=clamp(floor(p*16.),-7.5,7.5);vec3 base=mix(vec3(.10,.14,.14),vec3(.91,.81,.70),smoothstep(-7.,7.,dot(k,k)));
+    return base+.30*pow(h,4.)*pigment(field(k+.55));
+}
+float energy(float t,vec2 p){
+    float e=field(p);
+    return .08+.22*exp(-16.*e)*smoothstep(0.,.35,e);
+}
+vec3 composite(vec2 p,vec2 uv,float v,float e){
+    vec3 back=shade(p);
+    vec3 trl=vec3(.10,.12,.15);
+    vec3 sky=mix(vec3(.62,.67,.67),vec3(.06,.18,.32),smoothstep(-.25,.65,p.y));
+    float mask=1.-smoothstep(-.015,-.003,e);
+    return mix(back,trl+.65*sky,mask);
+}
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution; float t=u_time;
+    vec2 p=plane(ivec2(gl_FragCoord.xy));
+    float v=energy(t,p);
+    fragColor=vec4(composite(p,uv,v,e),1.);
+}

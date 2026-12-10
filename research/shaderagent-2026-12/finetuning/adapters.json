@@ -1,0 +1,42 @@
+[
+  {
+    "arm": "round2-pilot",
+    "filename": "qwen25-coder-7b-round2-pilot-adapter.zip",
+    "bytes": 323016725,
+    "archive_sha256": "5123e47d5eaee4c55b0ab651bff2d8e2acfd2af68ecd8d1b9cb0bc50cef10b8e",
+    "adapter_sha256": "1760dff32bb76ca2db6f4ab15225b4e5268312c4b15f2420f79392c9ac563a1e",
+    "config_sha256": "4074423ad6181467c696841b7cd8eb32d008846fa44697b05195eb9924cdf027",
+    "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "base_revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+  },
+  {
+    "arm": "round2-remix",
+    "filename": "qwen25-coder-7b-round2-remix-adapter.zip",
+    "bytes": 323016735,
+    "archive_sha256": "9c73f50b48da92dc513390ba6f0049e4371a542b10c1a677627cdd1af76e8327",
+    "adapter_sha256": "31248dced6cc69d5876410ab7ebd0857b7859668ee6907d4a565ad56e0654e57",
+    "config_sha256": "6cfb9e516798c440a66a5c10fe2670c22607f13e6336f916773d52cf9a8a5749",
+    "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "base_revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+  },
+  {
+    "arm": "round3-full",
+    "filename": "qwen25-coder-7b-round3-full-adapter.zip",
+    "bytes": 323016724,
+    "archive_sha256": "dc9943454084c2bda70a14173805179ec6a989793653faafec091465ddf1a2c2",
+    "adapter_sha256": "0826e8010303d38f2e9808ef8e25c2de1c5ca39b733bd9b6e4a3fcf9efbd9afc",
+    "config_sha256": "f92a9c3759b5ab9ceb2c0ccd4197c4d5d48a65c714d55bc3db9d3bbdfb6255d5",
+    "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "base_revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+  },
+  {
+    "arm": "round3-half",
+    "filename": "qwen25-coder-7b-round3-half-adapter.zip",
+    "bytes": 323016815,
+    "archive_sha256": "e43b825ec668c3579e2d89f0f2590b3d7835328f801f58e7c13e662486a3b934",
+    "adapter_sha256": "54da7af1c90f7df1d2ab410d0e362c2725e0e64220bd5e475697713e25dc858b",
+    "config_sha256": "f92a9c3759b5ab9ceb2c0ccd4197c4d5d48a65c714d55bc3db9d3bbdfb6255d5",
+    "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "base_revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+  }
+]

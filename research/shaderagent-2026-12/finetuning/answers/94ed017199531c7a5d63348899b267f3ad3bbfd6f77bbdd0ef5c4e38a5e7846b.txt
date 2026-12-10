@@ -1,0 +1,18 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt) {
+    vec2 uv = (vec2(cell) + 0.5) / vec2(textureSize(history, 0));
+    vec4 state = textureLod(history, uv, 0.0);
+    float T = state.r;
+    float g = state.g;
+    float dT = gesture.w * (1.0 - exp(-2.0 * dt));
+    T += dT;
+    T = clamp(T, 0.0, 1.0);
+    if (gesture.z > 0.5) {
+        float dx = length(vec2(cell.x - int(gesture.x), cell.y - int(gesture.y)));
+        if (dx < 0.14) T += 0.22;
+    }
+    T = clamp(T, 0.0, 1.0);
+    float melt = smoothstep(0.67, 1.0, T);
+    float freeze = smoothstep(0.0, 0.38, T);
+    g = mix(g, melt, 1.0 - freeze);
+    return vec4(T, g, 0.0, 1.0);
+}

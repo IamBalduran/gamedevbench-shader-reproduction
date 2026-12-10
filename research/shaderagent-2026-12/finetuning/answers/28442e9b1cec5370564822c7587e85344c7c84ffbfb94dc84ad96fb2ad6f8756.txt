@@ -1,0 +1,17 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt) {
+    ivec2 size = textureSize(history, 0);
+    float a = texelFetch(history, clamp(cell + ivec2(0, 1), 0, size - 1), 0).r;
+    float b = texelFetch(history, cell, 0).r;
+    float c = texelFetch(history, clamp(cell + ivec2(0, -1), 0, size - 1), 0).r;
+    float d = texelFetch(history, clamp(cell + ivec2(1, 0), 0, size - 1), 0).r;
+    float e = texelFetch(history, clamp(cell + ivec2(-1, 0), 0, size - 1), 0).r;
+    float mid = b;
+    if (gesture.x >= 0.0) {
+        if (a < b && a < c) mid = a;
+        else if (c < b && c < a) mid = c;
+    } else {
+        if (d < b && d < e) mid = d;
+        else if (e < b && e < d) mid = e;
+    }
+    return vec4(mid, b - mid, abs(c - a), 1.0);
+}

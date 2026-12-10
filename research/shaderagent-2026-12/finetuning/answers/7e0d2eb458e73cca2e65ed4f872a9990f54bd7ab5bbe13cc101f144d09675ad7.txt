@@ -1,0 +1,76 @@
+#version 300 es
+precision highp float;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+
+out vec4 fragColor;
+
+const float TAU = 6.28318530718;
+
+void main() {
+    vec2 resolution = max(u_resolution, vec2(1.0));
+    float shortSide = min(resolution.x, resolution.y);
+    float pixel = 1.0 / shortSide;
+    vec2 p = (gl_FragCoord.xy - 0.5 * resolution) / shortSide;
+
+    // Circle subtraction preserves the concave edge and both crescent tips.
+    float moon = length(p) - 0.300;
+    float cutout = length(p - vec2(0.125, 0.090)) - 0.278;
+    float sd = max(moon, -cutout);
+
+    float aa = max(0.5 * fwidth(sd), 0.65 * pixel);
+    float fillMask = 1.0 - smoothstep(-aa, aa, sd);
+
+    float outlineWidth = 2.0 * pixel;
+    float outlineMask = 1.0 - smoothstep(
+        outlineWidth - aa, outlineWidth + aa, sd
+    );
+
+    vec3 background = vec3(0.035, 0.055, 0.082);
+    vec3 edgeColor = vec3(0.48, 0.91, 1.00);
+    vec3 glowColor = vec3(0.12, 0.58, 0.78);
+
+    // A narrow exterior halo, including the crescent's concave boundary.
+    float exterior = smoothstep(-aa, aa, sd);
+    float glowDistance = max(sd - outlineWidth, 0.0);
+    float glow = exp(-glowDistance / (2.6 * pixel));
+    glow *= 1.0 - smoothstep(8.0 * pixel, 12.0 * pixel,
+                              glowDistance);
+
+    vec3 color = background + glowColor * (0.30 * glow * exterior);
+    color = mix(color, edgeColor, outlineMask);
+
+    float radius = length(p);
+    float angle = atan(p.y, p.x + 1e-8);
+    float phase = mod(u_time * 0.85, TAU);
+
+    // Counterclockwise sweep: elapsed angle measures distance behind it.
+    float elapsed = mod(phase - angle + TAU, TAU);
+    float angularDistance = min(elapsed, TAU - elapsed);
+    float angularPixel = pixel / max(radius, 3.0 * pixel);
+    float beamWidth = max(0.015, 1.15 * angularPixel);
+    float beam = exp(-pow(angularDistance / beamWidth, 2.0));
+
+    // Tail decays behind the beam rather than ahead of it.
+    float tail = exp(-elapsed / 0.62);
+    tail *= 1.0 - smoothstep(2.6, 3.5, elapsed);
+
+    float ringPhase = radius / 0.065;
+    float ringDistance = abs(fract(ringPhase + 0.5) - 0.5) * 0.065;
+    float rings = 1.0 - smoothstep(0.45 * pixel, 1.4 * pixel,
+                                  ringDistance);
+
+    vec3 fillColor = vec3(0.045, 0.19, 0.245);
+    fillColor += vec3(0.035, 0.085, 0.10) * rings;
+    fillColor += vec3(0.07, 0.40, 0.47) * tail;
+    fillColor = mix(fillColor, vec3(0.66, 0.98, 1.0), 0.92 * beam);
+
+    // Fill is applied last so the outline remains exterior.
+    color = mix(color, fillColor, fillMask);
+    fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+}

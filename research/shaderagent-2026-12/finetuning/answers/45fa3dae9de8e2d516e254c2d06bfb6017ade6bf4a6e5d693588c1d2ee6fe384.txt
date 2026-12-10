@@ -1,0 +1,11 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt) {
+    vec2 pos = texelFetch(history, cell, 0).rg;
+    vec2 vel = texelFetch(history, cell, 0).ba;
+    vel += gesture.xy * 2.5 * dt;
+    pos += vel * dt;
+    if (pos.x < 0.08) { pos.x = 0.08; vel.x *= -0.7; }
+    if (pos.x > 0.92) { pos.x = 0.92; vel.x *= -0.7; }
+    if (pos.y < 0.08) { pos.y = 0.08; vel.y *= -0.7; }
+    if (pos.y > 0.92) { pos.y = 0.92; vel.y *= -0.7; }
+    return vec4(pos, vel);
+}

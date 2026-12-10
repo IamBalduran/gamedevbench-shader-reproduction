@@ -96,3 +96,7 @@ These screenshots render saved results and trace excerpts, not a live terminal; 
 
 
 发布副本中的一份轨迹已遮盖疑似密钥字符串；本地原始证据未修改。One published trajectory has credential-shaped text redacted; original local evidence is unchanged.
+
+## ShaderAgent 研究交付
+
+[244 道着色器题库、benchmark、三轮微调结果与后续计划](research/shaderagent-2026-12/README.md)

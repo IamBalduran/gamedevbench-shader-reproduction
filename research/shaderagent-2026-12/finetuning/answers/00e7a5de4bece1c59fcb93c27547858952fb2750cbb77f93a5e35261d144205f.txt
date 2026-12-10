@@ -1,0 +1,46 @@
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+out vec4 fragColor;
+vec2 field(vec2 p){
+    vec2 q=p-vec2(-.13,-.035); float r=length(q);
+    float outerDisk=r-.107;
+    float innerDisk=length(q-vec2(.035,-.025))-.052;
+    float moon=outerDisk+max(r-.052,-innerDisk);
+    return vec2(moon,1.-smoothstep(-.002,.002,moon));
+}
+vec2 domainPoint(vec2 uv){
+    float sector=6.2831853/6.;
+    float a=atan(uv.y,uv.x+1e-7);
+    vec2 p=vec2(cos(a-sector*floor(a/sector)),sin(a-sector*floor(a/sector)))*.83;
+    p*=.93;
+    return p;
+}
+vec3 pigmentField(vec2 f){
+    float h=.5+.5*f.x;
+    h=smoothstep(0.,.58,h);
+    h=1.-.64*pow(1.-h,2.);
+    return mix(vec3(.045,.095,.112),vec3(.092,.41,.43),h);
+}
+vec3 shadeField(vec2 p,vec2 fieldDerivs){
+    vec2 uv=clamp(p+.5,0.,1.);
+    vec2 d=vec2(dFdx(field(uv).x,dFdy(field(uv).x),dFdx(field(uv).y),dFdy(field(uv).y));
+    float aa=max(.70/u_resolution.x,.70/u_resolution.y);
+    float mask=1.-smoothstep(-aa,aa,field(p).x);
+    vec2 fieldPoint=domainPoint(p);
+    float shadow=exp(-max(fieldPoint.x*13.,0.)*.75);
+    vec3 base=pigmentField(field(fieldPoint));
+    float edge=1.-smoothstep(-.015,.015,field(fieldPoint).x);
+    vec3 bevel=mix(base,vec3(.78,.83,.83),.35*edge);
+    return mix(bevel,vec3(.10,.17,.19),shadow*.19);
+}
+void main(){
+    vec2 p=(2.*gl_FragCoord.xy-u_resolution)/max(u_resolution.y,1.);
+    vec2 fieldPoint=domainPoint(p);
+    vec2 fieldDerivs=vec2(dFdx(field(fieldPoint).x),dFdy(field(fieldPoint).x));
+    vec3 col=shadeField(p,fieldDerivs);
+    fragColor=vec4(col,1.);
+}

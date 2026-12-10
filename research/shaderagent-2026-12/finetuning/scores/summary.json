@@ -1,0 +1,156 @@
+{
+  "regression": {
+    "base": {
+      "first": {
+        "tasks": 9,
+        "rendered": 0,
+        "passed": 0
+      },
+      "final": {
+        "tasks": 9,
+        "rendered": 0,
+        "passed": 0
+      }
+    },
+    "r1": {
+      "first": {
+        "tasks": 25,
+        "rendered": 18,
+        "passed": 6
+      },
+      "final": {
+        "tasks": 25,
+        "rendered": 22,
+        "passed": 7
+      }
+    },
+    "astra": {
+      "first": {
+        "tasks": 25,
+        "rendered": 23,
+        "passed": 12
+      },
+      "final": {
+        "tasks": 25,
+        "rendered": 25,
+        "passed": 13
+      }
+    },
+    "pilot": {
+      "first": {
+        "tasks": 25,
+        "rendered": 5,
+        "passed": 0
+      },
+      "final": {
+        "tasks": 25,
+        "rendered": 7,
+        "passed": 0
+      }
+    },
+    "remix": {
+      "first": {
+        "tasks": 25,
+        "rendered": 6,
+        "passed": 0
+      },
+      "final": {
+        "tasks": 25,
+        "rendered": 9,
+        "passed": 0
+      }
+    },
+    "r3": {
+      "first": {
+        "tasks": 25,
+        "rendered": 20,
+        "passed": 8
+      },
+      "final": {
+        "tasks": 25,
+        "rendered": 25,
+        "passed": 8
+      }
+    }
+  },
+  "transfer": {
+    "r1": {
+      "first": {
+        "tasks": 16,
+        "rendered": 12,
+        "passed": 2
+      },
+      "final": {
+        "tasks": 16,
+        "rendered": 15,
+        "passed": 2
+      }
+    },
+    "pilot": {
+      "first": {
+        "tasks": 16,
+        "rendered": 5,
+        "passed": 1
+      },
+      "final": {
+        "tasks": 16,
+        "rendered": 7,
+        "passed": 1
+      }
+    },
+    "remix": {
+      "first": {
+        "tasks": 16,
+        "rendered": 8,
+        "passed": 3
+      },
+      "final": {
+        "tasks": 16,
+        "rendered": 8,
+        "passed": 3
+      }
+    },
+    "raw": {
+      "first": {
+        "tasks": 16,
+        "rendered": 11,
+        "passed": 2
+      }
+    },
+    "r3": {
+      "first": {
+        "tasks": 16,
+        "rendered": 11,
+        "passed": 2
+      },
+      "final": {
+        "tasks": 16,
+        "rendered": 14,
+        "passed": 2
+      }
+    }
+  },
+  "fresh": {
+    "r1": {
+      "first": {
+        "tasks": 8,
+        "rendered": 6,
+        "passed": 1
+      }
+    },
+    "raw": {
+      "first": {
+        "tasks": 8,
+        "rendered": 5,
+        "passed": 1
+      }
+    },
+    "r3": {
+      "first": {
+        "tasks": 8,
+        "rendered": 6,
+        "passed": 1
+      }
+    }
+  }
+}

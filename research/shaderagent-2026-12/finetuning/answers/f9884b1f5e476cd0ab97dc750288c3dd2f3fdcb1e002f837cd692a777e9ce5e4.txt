@@ -1,0 +1,12 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt){
+    vec2 size=vec2(textureSize(history,0));
+    vec2 uv=(vec2(cell)+0.5)/size;
+    vec4 state=textureLod(history,uv,0.0);
+    float T=mix(state.r,gesture.w,1.0-exp(-2.0*dt));
+    T+=gesture.z>0.5 && length((vec2(cell)-gesture.xy)/size)<0.14 ? 0.22 : 0.0;
+    T=max(T,0.0); T=min(T,1.0);
+    float melted=state.g;
+    if(T>=0.67) melted=1.0;
+    if(T<=0.38) melted=0.0;
+    return vec4(T,melted,0.0,1.0);
+}

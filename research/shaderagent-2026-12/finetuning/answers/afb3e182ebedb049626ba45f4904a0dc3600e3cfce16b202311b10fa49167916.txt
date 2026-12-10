@@ -1,0 +1,32 @@
+@@ init.frag
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+void main(){vec2 uv=gl_FragCoord.xy/u_resolution;vec2 p=(uv-vec2(.53,.43))*u_resolution/48.;vec2 q=(uv-vec2(.59,.51))*u_resolution/48.;float seed=1.-smoothstep(.04,.10,min(length(p),length(q)));fragColor=vec4(seed,0,0,1);}
+@@ step.frag
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+vec4 read(int face,vec2 k){return texelFetch(u_buffer,ivec2(k*vec2(u_resolution)),face);}
+void write(int face,vec2 k,vec4 color){imageStore(u_buffer,ivec2(k*vec2(u_resolution)),color);}
+vec4 advance(vec2 k){
+    vec4 c=read(0,k),n=vec4(.001);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+        vec2 id=k+vec2(x,y);float v=read(0,id).r;float d=abs(v-c.r);n.r=max(n.r,d);n.g=max(n.g,1.-smoothstep(.007,.02,d));
+    }return c+vec4((n.r-.5)*.16,-.002+.12*c.b+.06*n.g,0,.999);
+}
+vec4 display(vec2 k,vec4 sampleColor,vec3 L,vec3 H){return vec4(mix(vec3(.055*(sampleColor.r*255.),.188,1.),pow(sampleColor.rgb,vec3(1.21))*.8,1.1),1.);}
+void main(){
+    vec2 k=gl_FragCoord.xy/u_resolution;vec4 sampleColor=read(1,k);
+    vec4 state=advance(k);
+    fragColor=display(k,sampleColor,vec3(0),vec3(0));
+}

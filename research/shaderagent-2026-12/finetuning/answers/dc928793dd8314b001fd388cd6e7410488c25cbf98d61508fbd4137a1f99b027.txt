@@ -1,0 +1,56 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec2 SUN=vec2(.73,.71), SUN_BEAM=vec2(-.32,.63);
+const float SUN_RADIUS=.08;
+const float SUN_BEAM_WIDTH=.012;
+const float SUN_BEAM_ANGLE=.32;
+const float SUN_INTENSITY=12.;
+const float SUN_BEAM_INTENSITY=4.;
+const vec3 SKY_GROUND=mix(vec3(.63,.79,.88),vec3(.10,.32,.62),smoothstep(-.1,.53*sin(u_time*.4),plane(ivec2(0)).y));
+float field(vec2 p){
+    vec2 q=mat2(.94,-.34,.34,.94)*p*1.85+vec2(-.17,.04);
+    float d=max(abs(q.x*.85)-.075*cos(11.*q.y),q.y);
+    return .15+.22*cos(12.*q.x+3.*sin(q.y*4.))+.12*cos(23.*q.y-4.*q.x)-d;
+}
+vec3 pigment(float h){return h<.25?mix(vec3(.44,.66,.72),vec3(.93,.88,.70),smoothstep(0.,.23,h)):h<.56?mix(vec3(.93,.88,.70),vec3(.96,.92,.62),smoothstep(.28,.53,h)):mix(vec3(.96,.92,.62),vec3(1.),smoothstep(.63,.88,h));}
+vec3 shade(vec2 p,vec2 deriv,float h){
+    float e=.12;vec2 stepU=vec2(e,0.),stepV=vec2(0.,e);float dx=field(p+stepU)-field(p-stepU),dy=field(p+stepV)-field(p-stepV);vec3 gradient=vec3(-e*2.*dx,-e*2.*dy,h-.13*max(dx,dy));return clamp(pigment(h)+.25*exp(-9.*dot(gradient,gradient)),0.,1.);
+}
+vec3 backgroundRayleigh(vec2 p){
+    vec3 sky=pigment(.1+.8*smoothstep(-.1,.55,p.y));
+    float sunD=length((vec2(1.05,.73)-p)*u_resolution);
+    return sky*(.8+.2*exp(-12.*sunD))+vec3(.40,.32,.18)*exp(-4.*p.y)+vec3(.04)*exp(-12.*p.y);
+}
+vec3 background(vec2 p){
+    vec3 ground=backgroundRayleigh(p);
+    float sunD=length((SUN-p)*u_resolution);
+    return mix(ground,ground+vec3(1.1,.76,.39)*pow(SUN_INTENSITY,1.9),1.-exp(-19.*sunD));
+}
+vec3 cloudColor(vec2 p,vec2 deriv,float h){
+    float a=max(.0,.25+.45*(1.-smoothstep(-.015,.015,h)));
+    return mix(pigment(.78+.18*h),vec3(.86,.86,.84),a);
+}
+vec3 sky(vec2 p,vec2 deriv){
+    vec3 col=background(p);
+    float h=clamp(field(p),0.,1.);
+    vec3 cloud=cloudColor(p,deriv,h);
+    return mix(col,cloud,.82);
+}
+vec3 color(vec2 p,vec2 deriv,float mask){
+    vec3 bg=background(p);
+    float h=clamp(field(p),0.,1.);
+    vec3 col=sky(p,deriv);
+    return mix(bg,col,.86*mask);
+}
+void main(){
+    vec2 p=plane(ivec2(gl_FragCoord.xy));
+    vec2 deriv=vec2(dFdx(field(p)));
+    float mask=.5+.5*cos(12.*p.y+4.*sin(4.*p.x)+.9*sin(p.x*4.));
+    fragColor=vec4(color(p,deriv,mask),1.);
+}

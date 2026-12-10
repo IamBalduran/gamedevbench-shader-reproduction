@@ -1,0 +1,166 @@
+@@ shader.vert
+#version 300 es
+precision highp float;
+
+// 宿主须关闭 GL_CULL_FACE；绘制细分 UV 三角网格，开启深度测试。
+layout(location = 0) in vec2 a_uv;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+
+out vec2 v_uv;
+out vec3 v_position;
+out vec3 v_du;
+out vec3 v_dv;
+out vec3 v_eye;
+
+const float PI = 3.14159265359;
+
+void main() {
+    vec2 uv = a_uv;
+    float su = sin(PI * uv.x);
+    float sv = sin(PI * uv.y);
+    float cu = cos(PI * uv.x);
+    float cv = cos(PI * uv.y);
+
+    // 横向规则波纹 + 纵向缓变拱起。
+    // 包络在四边归零：外边界始终是平面的矩形。
+    float phase = 16.0 * PI * uv.x;
+    float wave = 0.105 * sin(phase);
+    float bow = 0.22 * sv;
+    float envelope = su * sv;
+    float z = envelope * (wave + bow);
+
+    float dzdu = PI * cu * sv * (wave + bow)
+                + envelope * 0.105 * 16.0 * PI * cos(phase);
+    float dzdv = su * PI * cv * (wave + bow)
+                + envelope * 0.22 * PI * cv;
+
+    vec3 p = vec3((uv.x - 0.5) * 3.2,
+                  (uv.y - 0.5) * 2.4, z);
+
+    v_uv = uv;
+    v_position = p;
+    v_du = vec3(3.2, 0.0, dzdu);
+    v_dv = vec3(0.0, 2.4, dzdv);
+
+    float aspect = max(u_resolution.x, 1.0)
+                 / max(u_resolution.y, 1.0);
+    vec3 target = vec3(0.0, 0.0, 0.05);
+    vec3 eye = target + normalize(vec3(0.75, -0.9, 1.7))
+             * (6.4 * max(1.0, 1.0 / aspect));
+    vec3 forward = normalize(target - eye);
+    vec3 right = normalize(cross(forward, vec3(0.0, 1.0, 0.0)));
+    vec3 up = cross(right, forward);
+    vec3 relative = p - eye;
+    vec3 view = vec3(dot(relative, right),
+                     dot(relative, up),
+                    -dot(relative, forward));
+    v_eye = eye;
+
+    float focal = 1.0 / tan(radians(42.0) * 0.5);
+    float nearPlane = 0.1;
+    float farPlane = 1000.0;
+    gl_Position = vec4(
+        focal * view.x / aspect,
+        focal * view.y,
+        -(farPlane + nearPlane) / (farPlane - nearPlane) * view.z
+        - 2.0 * farPlane * nearPlane / (farPlane - nearPlane),
+        -view.z
+    );
+}
+
+@@ shader.frag
+#version 300 es
+precision highp float;
+
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+
+in vec2 v_uv;
+in vec3 v_position;
+in vec3 v_du;
+in vec3 v_dv;
+in vec3 v_eye;
+
+out vec4 fragColor;
+
+const vec2 TILES = vec2(6.0, 4.0);
+const float PI = 3.14159265359;
+
+vec2 mirroredUV(vec2 uv) {
+    vec2 cell = floor(uv * TILES);
+    vec2 local = fract(uv * TILES);
+    vec2 parity = mod(cell, 2.0);
+    return mix(local, 1.0 - local, parity);
+}
+
+float heightAt(vec2 uv) {
+    // 在完整镜像映射之后取样，差分自然包含奇偶行列的方向反转。
+    return texture(u_depth, mirroredUV(uv)).r;
+}
+
+vec3 srgbToLinear(vec3 c) {
+    return mix(c / 12.92,
+               pow((c + 0.055) / 1.055, vec3(2.4)),
+               step(vec3(0.04045), c));
+}
+
+vec3 linearToSrgb(vec3 c) {
+    c = max(c, vec3(0.0));
+    return mix(12.92 * c,
+               1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+               step(vec3(0.0031308), c));
+}
+
+void main() {
+    vec3 geometricNormal = normalize(cross(v_du, v_dv));
+
+    vec2 texels = vec2(textureSize(u_depth, 0));
+    vec2 epsilon = 1.0 / (max(texels, vec2(1.0)) * TILES);
+
+    // 两个中心差分，单位为“每单位原始 UV 的高度变化”。
+    float dhdu = (
+        heightAt(v_uv + vec2(epsilon.x, 0.0)) -
+        heightAt(v_uv - vec2(epsilon.x, 0.0))
+    ) / (2.0 * epsilon.x);
+    float dhdv = (
+        heightAt(v_uv + vec2(0.0, epsilon.y)) -
+        heightAt(v_uv - vec2(0.0, epsilon.y))
+    ) / (2.0 * epsilon.y);
+
+    // 将深度作为压纹高度使用；仅扰动局部法线，不改变矩形边界。
+    float strength = 0.035;
+    vec3 surfaceU = v_du + geometricNormal * strength * dhdu;
+    vec3 surfaceV = v_dv + geometricNormal * strength * dhdv;
+    vec3 N = normalize(cross(surfaceU, surfaceV));
+    if (!gl_FrontFacing) {
+        N = -N;
+    }
+
+    vec4 ink = texture(u_color, mirroredUV(v_uv));
+    vec3 backing = srgbToLinear(vec3(0.64, 0.59, 0.51));
+    // 空间 alpha 是印花覆盖率；底板本身保持不透明。
+    vec3 albedo = mix(backing, srgbToLinear(ink.rgb),
+                      clamp(ink.a, 0.0, 1.0));
+
+    vec3 V = normalize(v_eye - v_position);
+    vec3 L = normalize(vec3(-0.45, 0.65, 1.0));
+    vec3 fillL = normalize(vec3(0.8, -0.15, 0.45));
+    float wrap = 0.45;
+    float diffuse = clamp((dot(N, L) + wrap) / (1.0 + wrap),
+                          0.0, 1.0);
+    float fill = clamp((dot(N, fillL) + wrap) / (1.0 + wrap),
+                       0.0, 1.0);
+
+    // 宽柔漫射与掠射绒光，避免金属式尖锐高光。
+    float grazing = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+    float sheen = 0.13 * grazing * (0.25 + 0.75 * diffuse);
+    vec3 lighting = vec3(0.17)
+                  + vec3(1.0, 0.91, 0.79) * diffuse * 0.85
+                  + vec3(0.65, 0.77, 1.0) * fill * 0.18;
+    vec3 color = albedo * lighting
+               + mix(vec3(1.0), albedo, 0.4) * sheen;
+
+    fragColor = vec4(linearToSrgb(clamp(color, 0.0, 1.0)), 1.0);
+}

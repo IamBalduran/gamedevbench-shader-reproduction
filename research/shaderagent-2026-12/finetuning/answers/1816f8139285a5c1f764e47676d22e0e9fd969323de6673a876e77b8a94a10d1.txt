@@ -1,0 +1,41 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+out vec4 fragColor;
+
+float hash21(vec2 p) {
+    vec3 s = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    s += dot(s, s.yzx + 33.33);
+    return fract((s.x + s.y) * s.z);
+}
+
+float noise2(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    vec2 w = f*f*(3.0-2.0*f);
+    return mix(mix(hash21(i),hash21(i+vec2(1,0)),w.x),
+               mix(hash21(i+vec2(0,1)),hash21(i+1.0),w.x),w.y);
+}
+
+float noiseStack(vec2 p) {
+    float v=0.0, a=0.52;
+    mat2 turn=mat2(0.8,0.6,-0.6,0.8);
+    for(int i=0;i<4;i++){v+=a*noise2(p);p=turn*p*2.03+vec2(7.1,4.3);a*=0.48;}
+    return v;
+}
+
+vec3 toDisplay(vec3 c) {
+    c=max(c,vec3(0)); return mix(12.92*c,1.055*pow(c,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),c));
+}
+
+float cloud(vec2 q,float t){vec2 p=q*.76-vec2(t*.13,t*.025);float rid=abs(2.0*noiseStack(p*2.1)-1.0);return smoothstep(.19,.65,noiseStack(p*.64)+.36*rid-.10);}
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution, asp=vec2(u_resolution.x/u_resolution.y,1);
+    vec2 lamp=vec2(.70,.67);float sunD=length((uv-lamp)*asp);
+    vec3 sky;sky=mix(vec3(.105,.16,.25),vec3(.012,.027,.08),uv.y);vec2 st=uv*vec2(115.0*u_resolution.x/u_resolution.y,115.0);float stars=step(.975,hash21(floor(st)))*(1.0-smoothstep(.06,.24,length(fract(st)-.5)));float moon=(1.0-smoothstep(.071,.075,sunD))*smoothstep(.058,.064,length((uv-lamp)*asp+vec2(-.035,.012)));sky+=vec3(.8,.86,.96)*moon+.62*stars;
+    vec2 q=uv*vec2(5.0*asp.x,4.2),sunDir=normalize(vec2(.7,.55));float den=cloud(q,u_time);
+    vec3 cloudColor;float od=0.0;for(int i=1;i<=3;i++)od+=cloud(q+sunDir*.22*float(i),u_time)/3.0;cloudColor=vec3(.26,.33,.43)+exp(-2.0*od)*vec3(.82,.74,.59);
+    vec3 color=mix(sky,cloudColor,clamp(den*.87,0.0,.94));
+    float h0=.12+.12*noiseStack(vec2(uv.x*4.0+u_time*.009,9));float h1=.045+.11*noiseStack(vec2(uv.x*8.0+u_time*.022,3));color=mix(color,vec3(.15,.22,.29),1.0-smoothstep(h0-.002,h0+.002,uv.y));color=mix(color,vec3(.045,.085,.11),1.0-smoothstep(h1-.002,h1+.002,uv.y));
+    fragColor=vec4(toDisplay(color/(1.0+.34*color)),1.0);
+}

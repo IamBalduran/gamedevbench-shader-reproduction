@@ -1,0 +1,227 @@
+{
+  "qwen": {
+    "first": {
+      "all": {
+        "submitted": 25,
+        "compiled": 18,
+        "rendered": 18,
+        "visual": {
+          "partial": 12,
+          "unrendered": 7,
+          "pass": 4,
+          "fail": 2
+        },
+        "status": {
+          "rendered": 18,
+          "compile_error": 7
+        }
+      },
+      "historical9": {
+        "submitted": 9,
+        "compiled": 4,
+        "rendered": 4,
+        "visual": {
+          "partial": 3,
+          "unrendered": 5,
+          "pass": 1
+        },
+        "status": {
+          "rendered": 4,
+          "compile_error": 5
+        }
+      },
+      "expansion16": {
+        "submitted": 16,
+        "compiled": 14,
+        "rendered": 14,
+        "visual": {
+          "partial": 9,
+          "fail": 2,
+          "unrendered": 2,
+          "pass": 3
+        },
+        "status": {
+          "rendered": 14,
+          "compile_error": 2
+        }
+      }
+    },
+    "final": {
+      "all": {
+        "submitted": 25,
+        "compiled": 22,
+        "rendered": 22,
+        "visual": {
+          "partial": 13,
+          "unrendered": 3,
+          "fail": 4,
+          "pass": 5
+        },
+        "status": {
+          "rendered": 22,
+          "compile_error": 3
+        }
+      },
+      "historical9": {
+        "submitted": 9,
+        "compiled": 6,
+        "rendered": 6,
+        "visual": {
+          "partial": 3,
+          "unrendered": 3,
+          "fail": 1,
+          "pass": 2
+        },
+        "status": {
+          "rendered": 6,
+          "compile_error": 3
+        }
+      },
+      "expansion16": {
+        "submitted": 16,
+        "compiled": 16,
+        "rendered": 16,
+        "visual": {
+          "partial": 10,
+          "fail": 3,
+          "pass": 3
+        },
+        "status": {
+          "rendered": 16
+        }
+      }
+    }
+  },
+  "astra": {
+    "first": {
+      "all": {
+        "submitted": 25,
+        "compiled": 23,
+        "rendered": 23,
+        "visual": {
+          "pass": 12,
+          "partial": 11,
+          "unrendered": 2
+        },
+        "status": {
+          "rendered": 23,
+          "compile_error": 2
+        }
+      },
+      "historical9": {
+        "submitted": 9,
+        "compiled": 9,
+        "rendered": 9,
+        "visual": {
+          "pass": 6,
+          "partial": 3
+        },
+        "status": {
+          "rendered": 9
+        }
+      },
+      "expansion16": {
+        "submitted": 16,
+        "compiled": 14,
+        "rendered": 14,
+        "visual": {
+          "partial": 8,
+          "pass": 6,
+          "unrendered": 2
+        },
+        "status": {
+          "rendered": 14,
+          "compile_error": 2
+        }
+      }
+    },
+    "final": {
+      "all": {
+        "submitted": 25,
+        "compiled": 25,
+        "rendered": 25,
+        "visual": {
+          "pass": 13,
+          "partial": 11,
+          "fail": 1
+        },
+        "status": {
+          "rendered": 25
+        }
+      },
+      "historical9": {
+        "submitted": 9,
+        "compiled": 9,
+        "rendered": 9,
+        "visual": {
+          "pass": 6,
+          "partial": 3
+        },
+        "status": {
+          "rendered": 9
+        }
+      },
+      "expansion16": {
+        "submitted": 16,
+        "compiled": 16,
+        "rendered": 16,
+        "visual": {
+          "partial": 8,
+          "pass": 7,
+          "fail": 1
+        },
+        "status": {
+          "rendered": 16
+        }
+      }
+    }
+  },
+  "paired_final": {
+    "rendered": {
+      "both": 22,
+      "astra_only": 3
+    },
+    "visual_pass": {
+      "astra_only": 10,
+      "neither": 10,
+      "both": 3,
+      "qwen_only": 2
+    },
+    "reference_mae_on_common_renders": {
+      "tasks": 22,
+      "qwen_median": 21.12405,
+      "astra_median": 29.78535,
+      "qwen_lower": 17
+    }
+  },
+  "excluding_qwen_exact_training_outputs": {
+    "qwen": {
+      "submitted": 22,
+      "compiled": 19,
+      "rendered": 19,
+      "visual": {
+        "partial": 11,
+        "unrendered": 3,
+        "fail": 4,
+        "pass": 4
+      },
+      "status": {
+        "rendered": 19,
+        "compile_error": 3
+      }
+    },
+    "astra": {
+      "submitted": 22,
+      "compiled": 22,
+      "rendered": 22,
+      "visual": {
+        "pass": 10,
+        "partial": 11,
+        "fail": 1
+      },
+      "status": {
+        "rendered": 22
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x+q.y)*q.z);
+}
+
+float noise2(vec2 p) {
+    vec2 i=floor(p), f=fract(p), t=f*f*(3.0-2.0*f);
+    return mix(mix(hash21(i),hash21(i+vec2(1,0)),t.x),
+               mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),t.x),t.y);
+}
+
+mat2 turn(float a) {
+    float c=cos(a),s=sin(a);
+    return mat2(c,s,-s,c);
+}
+
+float fbm4(vec2 p) {
+    float v=0.0;
+    float amplitude=.54;
+    mat2 r=turn(.61);
+    for (int i=0;i<4;i++) {
+        v+=amplitude*noise2(p);
+        p=r*p*2.03+vec2(13.4,8.1);
+        amplitude*=.46;
+    }
+    return v;
+}
+
+float band(float d,float width) {
+    float a=max(fwidth(d)*.7,.001);
+    return 1.-smoothstep(max(0.,width-a),width+a,abs(d));
+}
+
+vec3 rgb2linear(vec3 c) {
+    return mix(c/12.92,pow((c+0.055)/1.055,vec3(2.4)),step(vec3(0.04045),c));
+}
+
+vec3 linear2rgb(vec3 c) {
+    c=max(c,vec3(0)); return mix(12.92*c,1.055*pow(c,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),c));
+}
+
+float lum(vec3 c) { return dot(c,vec3(.2126,.7152,.0722)); }
+
+void main() {
+    vec2 uv=gl_FragCoord.xy/u_resolution,p=(uv-vec2(.5,0))*(u_resolution.x/u_resolution.y);
+    vec2 grid=p*vec2(4.0,6.0)+vec2(.52,.33);
+    vec2 q=vec2(fract(grid.x)-.5,fract(grid.y)-.5);
+    float a=min(fract(.72*grid.x),1.-fract(.72*grid.x));
+    float b=min(fract(.72*grid.y),1.-fract(.72*grid.y));
+    vec2 local=vec2(.5+.28*a+.17*b,.5+.13*a+.22*b);
+    float seam=1.-smoothstep(.02,.095,min(a,b));
+    vec3 col=mix(vec3(.025,.09,.12),vec3(.8,0.42,.15),seam);
+    float hatch=(1.-smoothstep(.055,.105,abs(local.x+.45*local.y)))*seam*(1.-smoothstep(.3,.65,abs(local.x-.45*local.y)));
+    col=mix(col,vec3(.38,.25,.14),.34*hatch);
+    fragColor=vec4(linear2rgb(col),1.0);
+}

@@ -1,0 +1,97 @@
+ ```glsl
+#version 300 es
+precision mediump float;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform vec4 u_color;
+uniform vec4 u_depth;
+uniform vec3 u_normal;
+uniform vec4 u_aux;
+
+in vec2 v_uv;
+out vec4 fragColor;
+
+// 2D Perlin Noise
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    vec2 u = i + vec2(0.0, 1.0);
+    vec2 v = i + vec2(1.0, 0.0);
+    vec2 w = i + vec2(1.0, 1.0);
+    return mix(mix(dot(u, vec2(89.73, 28.89)), dot(v, vec2(58.17, 12.98)), f.x),
+               mix(dot(u, vec2(72.34, 94.73)), dot(v, vec2(39.23, 78.56)), f.x), f.y);
+}
+
+// 2D Perlin Fractal Noise
+float fractalNoise(vec2 p, int octaves) {
+    float sum = 0.0;
+    float amp = 1.0;
+    for (int i = 0; i < octaves; i++) {
+        sum += noise(p) * amp;
+        p *= 2.0;
+        amp *= 0.5;
+    }
+    return sum;
+}
+
+// 2D Perlin Turbulence
+float turbulence(vec2 p, int octaves) {
+    float sum = 0.0;
+    float amp = 1.0;
+    for (int i = 0; i < octaves; i++) {
+        sum += abs(noise(p)) * amp;
+        p *= 2.0;
+        amp *= 0.5;
+    }
+    return sum;
+}
+
+// 2D Perlin Curl Noise
+vec2 curlNoise(vec2 p, int octaves) {
+    vec2 e = vec2(0.001, 0.0);
+    vec2 u = vec2(noise(p + e.xyy), noise(p + e.yxy));
+    vec2 v = vec2(noise(p + e.yxx), noise(p + e.xyx));
+    return vec2(v.y - u.y, u.x - v.x);
+}
+
+void main() {
+    vec2 uv = v_uv * u_resolution.xy;
+    uv /= u_resolution.xy;
+
+    // Background
+    vec4 background = vec4(0.0, 0.0, 0.0, 1.0);
+
+    // Clouds
+    float cloudDensity = fractalNoise(uv * 10.0 + u_time * 0.5, 4);
+    cloudDensity = smoothstep(0.5, 0.6, cloudDensity);
+    vec4 cloudColor = vec4(1.0, 1.0, 1.0, cloudDensity);
+
+    // Aurora
+    float aurora = fractalNoise(uv * 20.0 + u_time * 2.0, 4);
+    aurora = smoothstep(0.5, 0.6, aurora);
+    aurora = mix(0.0, 1.0, aurora);
+    vec4 auroraColor = vec4(0.0, 0.5, 1.0, aurora);
+
+    // High Altitude Clouds
+    float highClouds = fractalNoise(uv * 50.0 + u_time * 0.5, 4);
+    highClouds = smoothstep(0.5, 0.6, highClouds);
+    vec4 highCloudsColor = vec4(1.0, 1.0, 1.0, highClouds);
+
+    // Light Spot
+    float lightSpot = length(uv - vec2(0.5, 0.5));
+    lightSpot = smoothstep(0.2, 0.3, lightSpot);
+    lightSpot = mix(1.0, 0.0, lightSpot);
+
+    // Fog
+    float fog = smoothstep(0.8, 1.0, u_depth.r);
+    vec4 fogColor = vec4(0.0, 0.0, 0.0, fog);
+
+    // Final Color
+    vec4 finalColor = background + cloudColor + auroraColor + highCloudsColor * lightSpot + fogColor;
+    finalColor = mix(finalColor, u_color, u_color.a);
+
+    fragColor = finalColor;
+}
+```

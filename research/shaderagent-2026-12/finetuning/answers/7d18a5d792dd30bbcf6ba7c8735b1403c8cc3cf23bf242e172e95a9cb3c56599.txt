@@ -1,0 +1,107 @@
+在 WebGL2 中，顶点着色器和片元着色器之间的变量传递需要通过 `in` 和 `out` 关键字来定义。你需要在顶点着色器中定义一个 `out` 变量，并在片元着色器中定义一个 `in` 变量来接收这个值。
+
+以下是修复后的完整代码：
+
+### 顶点着色器 (vertex.glsl)
+```glsl
+#version 300 es
+precision highp float;
+
+in vec2 a_position;
+out vec2 v_uv;
+
+void main() {
+    v_uv = a_position * 0.5 + 0.5;
+    gl_Position = vec4(a_position, 0.0, 1.0);
+}
+```
+
+### 片元着色器 (fragment.glsl)
+```glsl
+#version 300 es
+precision highp float;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform vec4 u_color;
+uniform vec4 u_depth;
+uniform vec3 u_normal;
+uniform vec4 u_aux;
+
+in vec2 v_uv;
+
+out vec4 fragColor;
+
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    float a = hash(i);
+    float b = hash(i + vec2(1.0, 0.0));
+    float c = hash(i + vec2(0.0, 1.0));
+    float d = hash(i + vec2(1.0, 1.0));
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+vec2 closestIntersection(vec2 p, vec2 q) {
+    vec2 d = q - p;
+    float t = dot(d, d);
+    float s = dot(p, d) / t;
+    return p + s * d;
+}
+
+vec2 grid(vec2 p) {
+    vec2 g = floor(p);
+    vec2 f = fract(p);
+    vec2 n = vec2(noise(g), noise(g + vec2(1.0, 0.0)));
+    vec2 m = vec2(noise(g + vec2(0.0, 1.0)), noise(g + vec2(1.0, 1.0)));
+    vec2 d1 = closestIntersection(p, g + vec2(n.x, n.y));
+    vec2 d2 = closestIntersection(p, g + vec2(m.x, m.y));
+    return min(d1, d2);
+}
+
+vec2 distort(vec2 p) {
+    vec2 g = floor(p);
+    vec2 f = fract(p);
+    vec2 n = vec2(noise(g), noise(g + vec2(1.0, 0.0)));
+    vec2 m = vec2(noise(g + vec2(0.0, 1.0)), noise(g + vec2(1.0, 1.0)));
+    vec2 d1 = closestIntersection(p, g + vec2(n.x, n.y));
+    vec2 d2 = closestIntersection(p, g + vec2(m.x, m.y));
+    vec2 d = min(d1, d2);
+    return p + d * 0.01 * sin(u_time);
+}
+
+vec4 sRGBToLinear(vec4 sRGB) {
+    return vec4(pow(sRGB.rgb, vec3(2.2)), sRGB.a);
+}
+
+vec4 linearToSRGB(vec4 linear) {
+    return vec4(pow(linear.rgb, vec3(1.0 / 2.2)), linear.a);
+}
+
+void main() {
+    vec2 uv = v_uv * 2.0 - 1.0;
+    uv.x *= u_resolution.x / u_resolution.y;
+
+    vec2 p = distort(uv);
+    vec2 g = grid(p);
+    float dist = length(p - g);
+
+    vec4 color = vec4(0.0);
+    if (dist < 0.01) {
+        color = vec4(1.0, 0.0, 0.0, 1.0);
+    }
+
+    vec4 baseColor = sRGBToLinear(u_color);
+    vec4 patternColor = sRGBToLinear(vec4(0.63, 0.76, 0.75, 1.0));
+    vec4 finalColor = mix(baseColor, patternColor, color.a);
+
+    fragColor = linearToSRGB(finalColor);
+}
+```
+
+请确保在你的 WebGL 代码中正确地链接了顶点着色器和片元着色器，并且传递了必要的 uniform 变量。

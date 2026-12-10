@@ -1,0 +1,40 @@
+#version 300 es
+precision highp float
+precision highp int
+precision highp sampler2D
+uniform vec2 u_resolution
+uniform float u_time
+out vec4 fragColor
+const vec3 LUMA=vec3(.2126,.7152,.0722);
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+float disk(vec2 p,float r){return length(p)-r;}
+float shape(vec2 p){
+    float outerDisk=disk(p,.59);
+    float innerDisk=disk(p-.13*vec2(.90,.41),.33);
+    return max(outerDisk,-.80*innerDisk);
+}
+vec2 atLocal(vec2 p){
+    float a=u_time*.17;
+    vec2 r=mat2(cos(a),-sin(a),sin(a),cos(a))*p;
+    r*=.83;
+    return r;
+}
+vec3 fillGlyph(vec2 p,float d){
+    float angle=atan(p.y,p.x)/6.283185+.5;
+    float lag=fract(.54*angle);
+    float trail=exp(-9.*smoothstep(0.,.12,d));return mix(mix(vec3(.10,.15,.22),vec3(.49,.80,.61),smoothstep(0.,.1,.5+.35*sin(6.*p.x))),vec3(.89,.61,.30),trail);
+}
+vec3 compositeGlyph(vec2 p,float d,float aa,vec3 inside,vec3 bg){
+    float outer=1.-smoothstep(.83-aa,.83+aa,d);
+    float glow=exp(-max(d,0.)*95.);
+    return mix(bg,bg*.65+inside,glow)+outer*.28;
+}
+void main(){
+    vec2 p=plane(ivec2(gl_FragCoord.xy));
+    float aa=max(.70/u_resolution.y,.65*u_resolution.x/u_resolution.y);
+    float d=shape(atLocal(p));
+    vec3 bg=mix(vec3(.039,.075,.102),vec3(.102,.125,.153),exp(-3.*dot(p,LUMA)));
+    vec3 glyph=fillGlyph(p,d);
+    fragColor=vec4(compositeGlyph(p,d,aa,glyph,bg),1.);
+}

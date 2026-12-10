@@ -1,0 +1,171 @@
+@@ shader.vert
+#version 300 es
+precision highp float;
+
+layout(location = 0) in vec2 a_uv;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+
+out vec3 v_worldPosition;
+out vec3 v_worldNormal;
+
+const float PI = 3.141592653589793;
+
+void main() {
+    vec2 uv = a_uv;
+    float sx = sin(PI * uv.x);
+    float sy = sin(PI * uv.y);
+    float fx = sx * sx;
+    float fy = sy * sy;
+    float dfx = PI * sin(2.0 * PI * uv.x);
+    float dfy = PI * sin(2.0 * PI * uv.y);
+
+    // 横向规则波纹、纵向缓拱；边界高度与边界斜率均归零。
+    float wave = 0.13 * sin(14.0 * PI * uv.x);
+    float arch = 0.24 * sy;
+    float shape = wave + arch;
+    float height = fx * fy * shape;
+
+    float dhdu = dfx * fy * shape
+               + fx * fy * 0.13 * 14.0 * PI
+               * cos(14.0 * PI * uv.x);
+    float dhdv = fx * dfy * shape
+               + fx * fy * 0.24 * PI * cos(PI * uv.y);
+
+    vec3 p = vec3((uv - 0.5) * vec2(3.8, 2.8), height);
+    v_worldPosition = p;
+
+    // 仅来自变形曲面的解析几何法线，不采样法线贴图。
+    v_worldNormal = normalize(vec3(-dhdu / 3.8, -dhdv / 2.8, 1.0));
+
+    vec3 eye = vec3(2.4, 2.1, 4.7);
+    vec3 target = vec3(0.0, 0.0, 0.06);
+    vec3 forward = normalize(target - eye);
+    vec3 right = normalize(cross(forward, vec3(0.0, 1.0, 0.0)));
+    vec3 up = cross(right, forward);
+    vec3 relative = p - eye;
+    vec3 view = vec3(dot(relative, right),
+                     dot(relative, up),
+                    -dot(relative, forward));
+
+    float aspect = u_resolution.x / max(u_resolution.y, 1.0);
+    float focal = 1.0 / tan(radians(43.0) * 0.5);
+    float nearPlane = 0.1;
+    float farPlane = 30.0;
+
+    gl_Position = vec4(
+        view.x * focal / aspect,
+        view.y * focal,
+        -(farPlane + nearPlane) / (farPlane - nearPlane) * view.z
+        - 2.0 * farPlane * nearPlane / (farPlane - nearPlane),
+        -view.z
+    );
+}
+@@ shader.frag
+#version 300 es
+precision highp float;
+
+// 宿主预览需关闭 CULL_FACE；透明混合使用 SRC_ALPHA,
+// ONE_MINUS_SRC_ALPHA。本 shader 输出非预乘的 sRGB RGBA。
+uniform sampler2D u_color;
+
+in vec3 v_worldPosition;
+in vec3 v_worldNormal;
+
+out vec4 fragColor;
+
+vec3 srgbToLinear(vec3 c) {
+    return mix(
+        c / 12.92,
+        pow((c + 0.055) / 1.055, vec3(2.4)),
+        step(vec3(0.04045), c)
+    );
+}
+
+vec3 linearToSrgb(vec3 c) {
+    c = max(c, vec3(0.0));
+    return mix(
+        12.92 * c,
+        1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+        step(vec3(0.0031308), c)
+    );
+}
+
+float hash31(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+}
+
+float noise3(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+        mix(mix(hash31(i), hash31(i + vec3(1, 0, 0)), f.x),
+            mix(hash31(i + vec3(0, 1, 0)),
+                hash31(i + vec3(1, 1, 0)), f.x), f.y),
+        mix(mix(hash31(i + vec3(0, 0, 1)),
+                hash31(i + vec3(1, 0, 1)), f.x),
+            mix(hash31(i + vec3(0, 1, 1)),
+                hash31(i + vec3(1, 1, 1)), f.x), f.y),
+        f.z
+    );
+}
+
+float softThreshold(float edge, float value) {
+    float width = max(fwidth(value), 0.0015);
+    return smoothstep(edge - width, edge + width, value);
+}
+
+void main() {
+    vec3 geometricNormal = normalize(v_worldNormal);
+    vec3 weights = abs(geometricNormal);
+    weights *= weights;
+    weights *= weights;
+    weights /= max(weights.x + weights.y + weights.z, 1e-6);
+
+    vec3 p = v_worldPosition * 0.85;
+    vec4 tx = texture(u_color, p.yz);
+    vec4 ty = texture(u_color, p.xz);
+    vec4 tz = texture(u_color, p.xy);
+
+    // 在线性空间混合三平面；alpha 是线性覆盖率，不做 gamma 转换。
+    vec3 base = srgbToLinear(tx.rgb) * weights.x
+              + srgbToLinear(ty.rgb) * weights.y
+              + srgbToLinear(tz.rgb) * weights.z;
+    float alpha = dot(vec3(tx.a, ty.a, tz.a), weights);
+
+    // 世界空间沉积纹理不会引入额外投影接缝，也不扰动照明法线。
+    vec3 q = v_worldPosition;
+    float deposits = 0.65 * noise3(q * 3.3)
+                   + 0.25 * noise3(q * 9.0)
+                   + 0.10 * noise3(q * 23.0);
+    float oxide = softThreshold(0.53, deposits);
+    float grain = noise3(q * 32.0);
+    vec3 metal = base * vec3(0.70, 0.79, 0.86);
+    vec3 oxideColor = mix(vec3(0.075, 0.022, 0.009),
+                         vec3(0.32, 0.12, 0.035), grain);
+    oxideColor *= 0.65 + 0.70 * base;
+    vec3 albedo = mix(metal, oxideColor, oxide * 0.88);
+
+    // 双面照明。只有两条经导数抗锯齿的边界，形成三档亮度。
+    vec3 N = gl_FrontFacing ? geometricNormal : -geometricNormal;
+    vec3 L = normalize(vec3(-0.45, 0.65, 1.0));
+    float diffuse = max(dot(N, L), 0.0);
+    float midBand = softThreshold(0.30, diffuse);
+    float highBand = softThreshold(0.72, diffuse);
+
+    vec3 shadowTint = vec3(0.20, 0.25, 0.32);
+    vec3 midTint = vec3(0.65, 0.70, 0.75);
+    vec3 lightTint = vec3(1.18, 1.12, 0.98);
+    vec3 lighting = mix(shadowTint, midTint, midBand);
+    lighting = mix(lighting, lightTint, highBand);
+
+    // 金属亮档仍依附于同一档位，不增加连续高光或细节法线。
+    vec3 color = albedo * lighting;
+    color += highBand * (1.0 - oxide) * vec3(0.10, 0.12, 0.14);
+
+    fragColor = vec4(linearToSrgb(clamp(color, 0.0, 1.0)), alpha);
+}

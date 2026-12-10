@@ -1,0 +1,77 @@
+#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_resolution;
+uniform vec4 u_input;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x+q.y)*q.z);
+}
+
+float noise2(vec2 p) {
+    vec2 i=floor(p), f=fract(p), t=f*f*(3.0-2.0*f);
+    return mix(mix(hash21(i),hash21(i+vec2(1,0)),t.x),
+               mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),t.x),t.y);
+}
+
+mat2 turn(float a) {
+    float c=cos(a),s=sin(a);
+    return mat2(c,s,-s,c);
+}
+
+float fbm4(vec2 p) {
+    float v=0.0;
+    float amplitude=.54;
+    mat2 r=turn(.61);
+    for (int i=0;i<4;i++) {
+        v+=amplitude*noise2(p);
+        p=r*p*2.03+vec2(13.4,8.1);
+        amplitude*=.46;
+    }
+    return v;
+}
+
+float band(float d,float width) {
+    float a=max(fwidth(d)*.7,.001);
+    return 1.-smoothstep(max(0.,width-a),width+a,abs(d));
+}
+
+float shape(vec2 p) {
+vec2 q=p-vec2(.5,.15*u_input.x*(p.y-.5));
+float w=.035+.56*abs(p.y-.5);
+float d=length(q)-w;
+return max(d,.35-.16*abs(p.y));
+}
+
+vec2 atLocal(vec2 p) {
+    return p*1.95;
+}
+
+vec3 fillGlyph(vec2 q, float d) {
+    float sand=smoothstep(-.04,.115,d);
+    float rim=band(d,.035);
+    vec3 glass=mix(vec3(.16,.28,.33),vec3(.015,.11,.19),smoothstep(-.04,.045,d));
+    return mix(glass,vec3(.9,.63,.22),sand)+vec3(.14,.14,0.)*rim;
+}
+
+vec3 compositeGlyph(vec2 p, float d, float aa, float coverage, vec3 inside, vec3 bg) {
+    float outer=1.-smoothstep(.03*aa,.09*aa,aa);
+    vec3 back=mix(bg,bg*-.35+.35*bg,outer);
+    return mix(back,inside,coverage);
+}
+
+void main() {
+    vec2 uv=gl_FragCoord.xy/u_resolution;
+    vec2 p=atLocal(uv);
+    float d=shape(p);
+    float aa=clamp(.70*fwidth(d),0.,.09);
+    float coverage=1.-smoothstep(-aa,aa,d);
+    vec3 bg=mix(vec3(.036,.047,.058),vec3(.095,.11,.115),clamp(.55+uv.y,0.,1.));
+    vec3 inside=fillGlyph(p,d);
+    vec3 displayed=compositeGlyph(p,d,aa,coverage,inside,bg);
+    fragColor=vec4(clamp(displayed,0.,1.),1.);
+}

@@ -1,0 +1,57 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+out vec4 fragColor;
+
+vec3 toLinear(vec3 c) {
+    return mix(c/12.92,pow((c+0.055)/1.055,vec3(2.4)),step(vec3(0.04045),c));
+}
+
+vec3 toDisplay(vec3 c) {
+    c=max(c,vec3(0)); return mix(12.92*c,1.055*pow(c,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),c));
+}
+
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+0.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec3 LUMA=vec3(.2126,.7152,.0722);
+float field(vec2 p){
+    vec2 v=fract(p*17.)-.5;float d=length(v);
+    vec2 along=dot(v,normalize(vec2(-.7,.3)));float ring=exp(-1.8*abs(along));
+    return .24+.33*smoothstep(.39,.84,d)+.33*ring+.13*exp(-65.*abs(d-.19));
+}
+
+vec3 pigment(float h){float l=smoothstep(0.,.48,h);float spec=smoothstep(.88,1.,h);
+    return mix(mix(vec3(.10,.17,.21),vec3(.40,.37,.33),l),vec3(.87,.91,.81),spec);
+}
+
+vec3 micro(vec2 p){vec2 i=floor(p*vec2(9,9)),f=fract(p*vec2(9,9));float best=5.,owner=0.;
+    for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+        float d=length(f-vec2(x+.15+.8*cos(i.y+3.*x),y+.45));
+        if(d<best){best=d;owner=hash21(i+vec2(x,y));}
+    }return vec3(.13+.33*owner,.49+.14*owner,.69+.13*owner);
+}
+
+vec3 shade(vec2 p,vec3 N,vec3 V){
+    float h=max(dot(V,normalize(vec3(N.xy,0.0))),.0);
+    vec3 L=normalize(vec3(.68*cos(.44*p.y),.56,.72));
+    float d=dot(N,L), spec=pow(max(dot(normalize(2.*N-V),reflect(-L,N)),0.0),84.);
+    vec3 direct=pigment(clamp(d,0.,1.))*(.32+.86*pow(h,3.))*(1.-.64*smoothstep(.93,1.0,d))+vec3(spec*.45+.04*pow(h,14.));
+    vec3 indirect=vec3(.065+.20*pow(h,4.));
+    return clamp(direct+.19*indirect,0.0,1.0);
+}
+
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution; vec2 p=plane(uv);
+    vec3 base=toLinear(texture(u_color,uv).rgb);
+    vec3 N0=texture(u_normal,uv).rgb*2.0-1.0;vec3 N=normalize(N0/(.34+.18*N0.r));
+    vec3 V=normalize(vec3(u_resolution*.55-uv*u_resolution));
+    if(isNaN(N.x)){N=normalize(N0);}
+    vec3 L=normalize(vec3(.68*cos(.44*p.y),.56,.72));
+    vec3 H=normalize(L+V);
+    float e=max(0.0,N0.r);vec3 micro=mix(N,N+e*normalize(micro(p)),.64);vec3 m=clamp(micro,0.0,1.0);
+    vec3 c=shade(p,m,V);
+    fragColor=vec4(toDisplay(c*(.47+base)+base*.39),1.0);
+}

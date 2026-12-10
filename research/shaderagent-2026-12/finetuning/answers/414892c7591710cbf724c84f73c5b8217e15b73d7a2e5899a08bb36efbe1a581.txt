@@ -1,0 +1,177 @@
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+
+out vec4 fragColor;
+
+const uint FIXED_SEED = 0x71C93A5Du;
+const float TAU = 6.28318530718;
+
+uint hashUint(uint x) {
+    x ^= x >> 16u;
+    x *= 0x7FEB352Du;
+    x ^= x >> 15u;
+    x *= 0x846CA68Bu;
+    x ^= x >> 16u;
+    return x;
+}
+
+uint cellSeed(ivec2 cell) {
+    return hashUint(
+        uint(cell.x) * 0x9E3779B9u ^
+        uint(cell.y) * 0x85EBCA6Bu ^
+        FIXED_SEED
+    );
+}
+
+float randomValue(uint seed, uint stream) {
+    return float(hashUint(seed ^ (stream * 0x9E3779B9u)) >> 8u)
+         * (1.0 / 16777216.0);
+}
+
+vec3 srgbToLinear(vec3 c) {
+    c = clamp(c, 0.0, 1.0);
+    return mix(
+        c / 12.92,
+        pow((c + 0.055) / 1.055, vec3(2.4)),
+        step(vec3(0.04045), c)
+    );
+}
+
+vec3 linearToSrgb(vec3 c) {
+    c = max(c, vec3(0.0));
+    return mix(
+        12.92 * c,
+        1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+        step(vec3(0.0031308), c)
+    );
+}
+
+float bounceArc(float t) {
+    t = clamp(t, 0.0, 1.0);
+    return 4.0 * t * (1.0 - t);
+}
+
+void main() {
+    vec2 resolution = max(u_resolution, vec2(1.0));
+    vec2 pixel = gl_FragCoord.xy;
+    vec2 uv = pixel / resolution;
+    vec4 scene = texture(u_color, uv);
+
+    float scale = clamp(min(resolution.x, resolution.y) / 720.0,
+                        0.6, 2.5);
+    float cellSize = 76.0 * scale;
+    ivec2 currentCell = ivec2(floor(pixel / cellSize));
+
+    float coverageSum = 0.0;
+    vec3 weightedColorSum = vec3(0.0);
+
+    // Motion plus ring radius stays within two cells of its source cell.
+    // Always evaluate neighboring sources, not just the fragment's cell.
+    for (int y = -2; y <= 2; ++y) {
+        for (int x = -2; x <= 2; ++x) {
+            ivec2 sourceCell = currentCell + ivec2(x, y);
+            uint seed = cellSeed(sourceCell);
+
+            float lifetime = mix(2.8, 4.8, randomValue(seed, 1u));
+            float period = lifetime + mix(0.8, 2.8, randomValue(seed, 2u));
+            float age = mod(u_time + randomValue(seed, 3u) * period,
+                            period);
+            float progress = age / lifetime;
+
+            float fadeIn = smoothstep(0.0, 0.14, progress);
+            float fadeOut = 1.0 - smoothstep(0.76, 1.0, progress);
+            float envelope = fadeIn * fadeOut;
+
+            vec2 jitter = vec2(randomValue(seed, 4u),
+                               randomValue(seed, 5u)) - 0.5;
+            vec2 center = (vec2(sourceCell) + 0.5 + jitter * 0.56)
+                        * cellSize;
+
+            float height = cellSize
+                         * mix(0.65, 0.95, randomValue(seed, 6u));
+            float restitution = mix(0.28, 0.43,
+                                    randomValue(seed, 7u));
+            float firstDuration = 0.46;
+            float secondDuration = firstDuration * sqrt(restitution);
+            float launch = 0.08;
+            float firstEnd = launch + firstDuration;
+            float secondEnd = firstEnd + secondDuration;
+
+            float elevation = 0.0;
+            if (progress >= launch && progress < firstEnd) {
+                elevation = height * bounceArc(
+                    (progress - launch) / firstDuration
+                );
+            } else if (progress >= firstEnd && progress < secondEnd) {
+                elevation = height * restitution * bounceArc(
+                    (progress - firstEnd) / secondDuration
+                );
+            }
+
+            center.y += elevation;
+            center.x += (randomValue(seed, 8u) - 0.5)
+                      * 0.44 * cellSize
+                      * clamp((progress - launch) /
+                              (secondEnd - launch), 0.0, 1.0);
+
+            float radius = scale * mix(6.0, 12.0,
+                                       randomValue(seed, 9u));
+            float thickness = scale * mix(1.2, 2.2,
+                                          randomValue(seed, 10u));
+            float distanceToCenter = length(pixel - center);
+            float innerRadius = radius - thickness * 0.5;
+            float outerRadius = radius + thickness * 0.5;
+            float aa = 0.85;
+
+            // No disc or central glow: the interior is exactly transparent.
+            float ring = smoothstep(innerRadius - aa,
+                                    innerRadius + aa, distanceToCenter)
+                       * (1.0 - smoothstep(outerRadius - aa,
+                                          outerRadius + aa,
+                                          distanceToCenter));
+
+            float frequency = mix(0.55, 1.35, randomValue(seed, 11u));
+            float phase = TAU * randomValue(seed, 12u);
+            float wave = 0.5 + 0.5 * cos(TAU * u_time * frequency + phase);
+            float flash = pow(wave, 48.0);
+
+            vec3 particleColor = mix(
+                vec3(0.12, 0.65, 1.0),
+                vec3(1.0, 0.36, 0.12),
+                randomValue(seed, 13u)
+            );
+            particleColor = mix(particleColor, vec3(1.0), flash * 0.85);
+
+            float coverage = ring * envelope
+                           * mix(0.20, 1.55, flash);
+            coverageSum += coverage;
+            weightedColorSum += particleColor * coverage;
+        }
+    }
+
+    // Exponential coverage accumulation approximates alpha-over.
+    float particleAlpha = 1.0 - exp(-coverageSum);
+    vec3 averageColor = weightedColorSum / max(coverageSum, 1e-6);
+
+    float sceneAlpha = clamp(scene.a, 0.0, 1.0);
+    float outputAlpha = particleAlpha
+                      + sceneAlpha * (1.0 - particleAlpha);
+    vec3 premultiplied = averageColor * particleAlpha
+                       + srgbToLinear(scene.rgb) * sceneAlpha
+                       * (1.0 - particleAlpha);
+
+    // Return straight-alpha sRGB, preserving spatially varying scene alpha.
+    vec3 outputLinear = outputAlpha > 1e-6
+                      ? premultiplied / outputAlpha
+                      : srgbToLinear(scene.rgb);
+    fragColor = vec4(clamp(linearToSrgb(outputLinear), 0.0, 1.0),
+                     outputAlpha);
+}

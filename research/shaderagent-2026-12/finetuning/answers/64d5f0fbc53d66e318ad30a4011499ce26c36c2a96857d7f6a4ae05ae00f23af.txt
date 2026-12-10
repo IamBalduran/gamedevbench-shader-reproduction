@@ -1,0 +1,33 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+out vec4 fragColor;
+vec3 toLinear(vec3 c) {
+    return mix(c/12.92,pow((c+0.055)/1.055,vec3(2.4)),step(vec3(0.04045),c));
+}
+vec3 toDisplay(vec3 c) {
+    c=max(c,vec3(0)); return mix(12.92*c,1.055*pow(c,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),c));
+}
+
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution;
+    vec3 base=toLinear(texture(u_color,uv).rgb);
+    vec3 n0=texture(u_normal,uv).rgb*2.0-1.0;
+    vec3 N=normalize(vec3(n0.xy,max(n0.z,0.10)));
+    float depth=texture(u_depth,uv).r, rough=.18*texture(u_aux,uv).g;
+    vec3 P=vec3((uv*2.0-1.0)*vec2(u_resolution.x/u_resolution.y,1.0),.26*(1.0-depth));
+    vec3 V=normalize(vec3(-.18*P.xy,1.0)), L, power;
+    vec3 lampPos=vec3(cos(uv.x*4.0+u_time*0.85),sin(uv.y*4.0-0.66),.46);L=normalize(lampPos-P);
+    vec3 H=normalize(L+V);
+    float nl=max(dot(N,L),0.0), nv=max(dot(N,V),.001), nh=max(dot(N,H),0.0), vh=clamp(dot(V,H),0.0,1.0);
+    vec3 direct,ambient; float vis;
+    float s2=rough*rough,A=1.0-0.5*s2/(s2+0.33),B=0.45*s2/(s2+0.09);float tangent=max(0.0,dot(L,V)-nl*nv);direct=base*nl*(A+B*tangent/max(max(nl,nv),0.08));
+    float mask=smoothstep(-.15,.15,cos(12.0*uv.y+3.0*sin(19.0*uv.x)));vis=.32+.68*smoothstep(-.12,.24,depth-depth*mask);
+    ambient=base*mix(vec3(.28,.13,.055),vec3(.77,.88,.94),.5+.5*N.y);
+    vec3 linearColor=power*direct*vis+ambient;
+    fragColor=vec4(toDisplay(linearColor/(1.0+linearColor)),1.0);
+}

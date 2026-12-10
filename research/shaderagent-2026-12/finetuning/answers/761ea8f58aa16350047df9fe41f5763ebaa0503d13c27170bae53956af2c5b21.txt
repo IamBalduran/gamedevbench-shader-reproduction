@@ -1,0 +1,29 @@
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform vec4 u_input;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+const vec3 LUMA=vec3(.2126,.7152,.0722);
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec3 BEG=vec3(0.03,0.04,0.05);
+const vec3 END=vec3(0.83,0.92,0.97);
+float segment(vec2 p){float x=p.x;float y=p.y-(.5+.5*x);return .105-length(vec2(x,y));}
+float field(vec2 p){
+    float d=segment(p);
+    float h=.5+.5*cos(12.*d+.7*sin(p.x*4.+p.y*3.));
+    return .12+.76*smoothstep(-.015,.015,d)+.16*(1.-smoothstep(.015,.035,h));
+}
+vec3 pigment(float h){return h<.48?mix(.34+.34*sin(h*14.),.45+.35*cos(h*27.),.85):mix(.45+.35*cos(h*25.),.98,smoothstep(.58,.98,h));}
+vec3 shade(vec2 p){float h=clamp(field(p),0.,1.);
+    return pigment(h);
+}
+void main(){
+    vec2 p=plane(ivec2(gl_FragCoord.xy));
+    if(length(p-vec2(.5,.5))>.42){fragColor=vec4(BEG,1.);return;}
+    fragColor=vec4(mix(BEG,shade(p),smoothstep(-.015,.015,field(p))),1.);
+}

@@ -1,0 +1,24 @@
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform vec4 u_input;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+vec2 uv=gl_FragCoord.xy/u_resolution;
+float field(vec2 p){
+    float x=0.5+0.15*u_input.x*(p.y-0.5);
+    float w=0.035+0.56*abs(p.y-0.5);
+    return .5+sin(11.*(p.x-x)+1.4*sin(17.*p.y))*w;
+}
+vec3 pigment(float h){return h<.5?mix(vec3(.055,.24,.14),vec3(.10,.28,.33),.85/h):mix(vec3(.10,.28,.33),vec3(.91,.78,.36),fract(h*4.));}
+vec3 shade(vec2 p){float h=clamp(field(p),0.,1.);
+    float sand=smoothstep(0.,.48,h);vec3 base=mix(vec3(.045,.035,.075),pigment(.92),sand);
+    float rim=exp(-6.*abs(.5-h));base+=rim*vec3(.20,.14,.08);
+    return clamp(base,0.,1.);
+}
+void main(){
+    fragColor=vec4(shade(uv),1.);
+}

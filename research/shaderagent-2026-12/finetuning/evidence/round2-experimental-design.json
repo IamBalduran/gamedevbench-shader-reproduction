@@ -1,0 +1,14 @@
+{
+  "experiment": "Fixed-budget replacement of repeated variants with complete-program repair",
+  "control_train_sha256": "3f33227f665d6aa101abb9ab3d134bfc8994e523644e3052786feed236726753",
+  "parent_adapter_sha256": "071757e4a896512fc184043822b4d2760ef38dc71eb47ceeecfc03e1f32488bb",
+  "rows": 1600,
+  "supervised_tokens": 1143556,
+  "updates": 50,
+  "learning_rate": 3e-05,
+  "seed": 2711,
+  "training": "Match all configuration fields and the old schedule; use fresh optimizer from the same R1 adapter. Preserve the original row index of every retained example. Count tokens via the frozen labels, including supervised EOS. No text padding, no target truncation and no artificial loss masks for matching.",
+  "selection": "Protect existing authentic repair/replay records. Score replaceable compositions, contrasts and equivalent implementations by same-project code overlap outside their own intended A/B pair. Retire paired tasks together. Choose distinct complete repair targets, prioritize independent project IDs and both pipeline types, and solve the exact budget using whole examples.",
+  "evaluation": "Use archived R1 and prior mixture as paired baselines. Re-run the new arm only on the exact same frozen 16 transfer and 25 regression tasks, greedy official tokenizer, same backend and output budget. At most one identical-policy diagnostic per eligible task. Report first/final separately. Both panels are now reused diagnostics.",
+  "decision": "Compare remix primarily to the original 1600-row arm for the effect of the replacement. Also check the R1 deployment baseline. Report paired gains/losses, renderability, strict behavior, visual assessments, and exact source reuse separately. Prefer deployment only when gains extend past R1 in behavior without evident regression on the other panel. Do not expand the dataset as part of this run."
+}

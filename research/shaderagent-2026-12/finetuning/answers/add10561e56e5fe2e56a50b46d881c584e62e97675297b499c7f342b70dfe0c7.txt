@@ -1,0 +1,36 @@
+#version 300 es
+precision highp float
+precision highp int
+precision highp sampler2D
+uniform vec2 u_resolution
+uniform sampler2D u_color
+uniform sampler2D u_depth
+out vec4 fragColor
+const vec3 LUMA=vec3(.2126,.7152,.0722);
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec4 BACK=vec4(.145,.117,.100,.43);
+const vec4 OUTSIDE=vec4(.145,.117,.100,.14);
+vec4 filter(ivec2 k,ivec2 t){
+    vec2 uv=plane(k); float d=length(uv); float r=.13+.13*exp(-1.8*d);
+    vec3 col=vec3(0); float total=0.0;
+    for(int i=0;i<6;i++){
+        float phase=6.28318*(float(i)+.25)*d;
+        vec2 dir=vec2(cos(phase),sin(phase));
+        float reach=.32+.32*exp(-float(i)*.25);
+        vec2 p=clamp(uv+dir*reach,t,t+ivec2(u_resolution)-1);
+        col+=u_color.texelFetch(p).rgb; total+=1.0;
+    }
+    col/=total; col=col*(1.0-.08)+.08*vec3(.43,.31,.21);
+    return vec4(clamp(col,0.,1.),1.);
+}
+vec4 composite(ivec2 k,ivec2 t,vec4 original,vec4 blurred){
+    vec3 master=mix(blurred.rgb,original.rgb,.89);
+    return vec4(clamp(master,0.,1.),original.a);
+}
+void main(){
+    ivec2 k=ivec2(gl_FragCoord.xy),t=ivec2(u_resolution);
+    vec4 original=u_color.texelFetch(k,0);
+    vec4 blurred=filter(k,t);
+    fragColor=composite(k,t,original,blurred);
+}

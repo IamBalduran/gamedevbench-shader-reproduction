@@ -1,0 +1,48 @@
+#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_resolution;
+uniform float u_time;
+out vec4 fragColor;
+
+float shape(vec2 p) {
+    vec2 q=p-vec2(0.33,0.22);
+    return max(abs(length(q)-0.51)-0.072,length(p-vec2(0.72,0.37))-0.205);
+}
+
+vec2 atLocal(vec2 p) {
+    float sector=6.2831853/6.0, spin=u_time*0.16;
+    float a=atan(p.y,p.x+1e-7)-spin;
+    float axis=floor(a/sector+0.5)*sector+spin;
+    vec2 local=vec2(length(p),a-axis)/2.0;
+    return local;
+}
+
+vec3 fillGlyph(vec2 q, float d) {
+    float h=(q.y+0.75)*5.0, seam=abs(fract(h)-0.5);
+    float aa=clamp(fwidth(h),0.01,0.25);
+    float lit=smoothstep(0.11-aa,0.11+aa,seam);
+    vec3 band=mix(vec3(0.24,0.50,0.12),vec3(0.78,0.90,0.34),clamp(floor(h)/6.0,0.0,1.0));
+    return mix(vec3(0.13,0.22,0.11),band,lit);
+}
+
+vec3 compositeGlyph(vec2 p, float d, float aa, float coverage, vec3 inside, vec3 bg) {
+    vec2 off=vec2(0.015,-0.023);
+    float shadowDistance=shape(atLocal(p-off));
+    float shadow=1.0-smoothstep(-aa,aa*4.0,shadowDistance);
+    vec3 back=mix(bg,bg*0.28,shadow*0.80);
+    return mix(back,inside,coverage);
+}
+
+void main() {
+    float shortSide = max(min(u_resolution.x, u_resolution.y), 1.0);
+    vec2 p = (gl_FragCoord.xy - 0.5*u_resolution) / shortSide;
+    vec2 q = atLocal(p);
+    float d = shape(q);
+    float aa = clamp(0.70*fwidth(d), 0.001, 0.09);
+    float coverage = 1.0 - smoothstep(-aa, aa, d);
+    vec3 bg = mix(vec3(0.036,0.071,0.108),vec3(0.10,0.17,0.21),clamp(0.55+p.y,0.0,1.0));
+    vec3 inside = fillGlyph(q, d);
+    vec3 displayed = compositeGlyph(p,d,aa,coverage,inside,bg);
+    fragColor = vec4(clamp(displayed,0.0,1.0),1.0);
+}

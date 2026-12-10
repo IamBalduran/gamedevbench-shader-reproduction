@@ -1,0 +1,37 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+float segment(vec2 p,vec2 a,vec2 b){vec2 v=b-a;return length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.,1.));}
+float band(vec2 p,vec2 a,vec2 b,float width){vec2 v=b-a;float d=segment(p,a,b);return .5*sqrt(max(0.,4.*width*width-d*d)/dot(v,v));}
+vec2 field(vec2 p){
+    vec2 a=rot(.45)*p;float d=min(band(a,vec2(.12,0.),vec2(-.12,0.),.035),band(a,vec2(0.,.12),vec2(0.,-.12),.025));
+    float r=length(a);float seam=1.-smoothstep(.03,.085,r);return vec2(d,seam*(.34+.42*cos(30.*r)));
+}
+vec2 domainPoint(){
+    vec2 p=(gl_FragCoord.xy-.5*u_resolution)/u_resolution.y;
+    return rot(-.12*u_time)*(p-vec2(.105,-.005));
+}
+vec3 pigment(vec2 p){
+    float a=field(p).x;float level=smoothstep(-.012,.008,a);
+    return mix(pow(vec3(.063,.11,.14),vec3(2.2)),pow(vec3(.63,.76,.75),vec3(2.2)),level);
+}
+float mask(vec2 p){
+    float d=max(abs(p.x*.81)+abs(p.y)*.605,max(abs(p.x)*.645+abs(p.y)*.81,abs(p.y-.18)));
+    return 1.-smoothstep(.84,1.01,d);
+}
+vec3 shade(vec2 p,vec2 domainPoint,vec3 base){
+    float level = clamp(field(domainPoint).y, 0., 1.);
+    return mix(base,vec3(.055,.23,.23),.38+.80*level);
+}
+void main(){
+    vec2 p=domainPoint();
+    vec2 domainPoint=clamp(p+.005,vec2(-1.),vec2(1.));
+    float m=mask(p);
+    vec3 base=pigment(domainPoint);
+    vec3 shaded=shade(p,domainPoint,base);
+    fragColor=vec4(pow(clamp(shaded,0.,1.),vec3(1./2.2)),1.);
+}

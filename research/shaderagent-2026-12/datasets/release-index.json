@@ -1,0 +1,82 @@
+{
+  "release": "shaderagent-research-2026-12-10",
+  "versions": [
+    {
+      "version": "round1-balanced",
+      "training_rows_original": 10240,
+      "training_rows_in_archive": 10184,
+      "source_only": 56,
+      "withheld_by_reason": {
+        "legacy_notice_needs_review": 6,
+        "recorded_noncommercial_research": 46,
+        "separate_source_asset_terms": 2,
+        "source_notice_conflict": 2
+      },
+      "validation_rows": 180,
+      "validation_sha256": "f95b31cf2f862b4151ddfffea02565f17a542907a71947e4cbde096f008e6a45",
+      "train_jsonl_original_sha256": "129fb7ce394681b8aeb8d7ccb8b00c6bbb4b40ac07956a67c6312009fc65f622",
+      "train_jsonl_archive_sha256": "b68889fc4f0c68ac7732377fac4f1a0197436419f682a49ca462850e9ec3acce",
+      "gallery_rows": 72,
+      "training_split": "train",
+      "label": "Final assistant answer plus EOS; previous repair attempts and user instructions are context.",
+      "raw_engines_or_external_binary_assets_included": false,
+      "asset": "datasets-round1-balanced.zip",
+      "asset_bytes": 13984525,
+      "asset_sha256": "d8ac7bc6ab1dc33ced5fd4e8984f2d29c703c6f2924c8ae7d65cbd2790c4a445"
+    },
+    {
+      "version": "round2-pilot",
+      "training_rows_original": 1600,
+      "training_rows_in_archive": 1600,
+      "source_only": 0,
+      "withheld_by_reason": {},
+      "validation_rows": 0,
+      "validation_sha256": null,
+      "train_jsonl_original_sha256": "3f33227f665d6aa101abb9ab3d134bfc8994e523644e3052786feed236726753",
+      "train_jsonl_archive_sha256": "3f33227f665d6aa101abb9ab3d134bfc8994e523644e3052786feed236726753",
+      "gallery_rows": 40,
+      "training_split": "train",
+      "label": "Final assistant answer plus EOS; previous repair attempts and user instructions are context.",
+      "raw_engines_or_external_binary_assets_included": false,
+      "asset": "datasets-round2-pilot.zip",
+      "asset_bytes": 2391234,
+      "asset_sha256": "c8694429bae326c1135278c235071eb6e11763dcc8f6dee809d202b3630a7a03"
+    },
+    {
+      "version": "round2-remix",
+      "training_rows_original": 1600,
+      "training_rows_in_archive": 1600,
+      "source_only": 0,
+      "withheld_by_reason": {},
+      "validation_rows": 0,
+      "validation_sha256": null,
+      "train_jsonl_original_sha256": "2f26e2c7872fa1179fa73e8316f0da6108b960d7d6fde02ffff18295ff48254e",
+      "train_jsonl_archive_sha256": "2f26e2c7872fa1179fa73e8316f0da6108b960d7d6fde02ffff18295ff48254e",
+      "gallery_rows": 56,
+      "training_split": "train",
+      "label": "Final assistant answer plus EOS; previous repair attempts and user instructions are context.",
+      "raw_engines_or_external_binary_assets_included": false,
+      "asset": "datasets-round2-remix.zip",
+      "asset_bytes": 3441503,
+      "asset_sha256": "48d0bbc4a33319c669b9fa209e32393a11f7d65152501ceba6ebced76a324056"
+    },
+    {
+      "version": "round3-spec",
+      "training_rows_original": 512,
+      "training_rows_in_archive": 512,
+      "source_only": 0,
+      "withheld_by_reason": {},
+      "validation_rows": 0,
+      "validation_sha256": null,
+      "train_jsonl_original_sha256": "dbc7791254abbb411629b520006c0021a6f9877f1c115da60f9331f9d728f051",
+      "train_jsonl_archive_sha256": "dbc7791254abbb411629b520006c0021a6f9877f1c115da60f9331f9d728f051",
+      "gallery_rows": 512,
+      "training_split": "train",
+      "label": "Final assistant answer plus EOS; previous repair attempts and user instructions are context.",
+      "raw_engines_or_external_binary_assets_included": false,
+      "asset": "datasets-round3-spec.zip",
+      "asset_bytes": 8552545,
+      "asset_sha256": "cf918c196a8e7b355a37dde6dfceaff5d3b13b411b315141efa04df11ff6b5e9"
+    }
+  ]
+}

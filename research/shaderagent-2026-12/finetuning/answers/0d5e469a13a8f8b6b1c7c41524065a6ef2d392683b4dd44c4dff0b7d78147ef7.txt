@@ -1,0 +1,47 @@
+#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_resolution;
+uniform vec4 u_input;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+
+float diskSdf(vec2 point, vec2 center, float radius) {
+    return length(point - center) - radius;
+}
+
+float shape(vec2 p) {
+    return min(diskSdf(p, vec2(0.5), 0.39), diskSdf(p, u_input.xy, 0.1 + 0.28 * u_input.z));
+}
+
+vec2 atLocal(vec2 p) {
+    return p - 0.5;
+}
+
+vec3 fillGlyph(vec2 q, float d) {
+    float window = 1.0 - smoothstep(-0.01, 0.015, d);
+    float iris = 1.0 - smoothstep(0.015, 0.035, d);
+    float glow = exp(-abs(d) * 6.0);
+    return mix(vec3(0.015, 0.02, 0.03), vec3(1.0, 0.58, 0.12), window) +
+           mix(vec3(0.0), vec3(1.0, 0.68, 0.35), iris) * glow;
+}
+
+vec3 compositeGlyph(vec2 p, float d, float aa, float coverage, vec3 inside, vec3 bg) {
+    float outer=1.0-smoothstep(0.030-aa,0.030+aa,d);
+    vec3 back=bg*0.55;
+    back=mix(back,vec3(0.045,0.09,0.15),smoothstep(0.12,0.30,d));
+    return mix(back,inside,coverage)*outer;
+}
+
+void main() {
+    vec2 p = (2.0 * gl_FragCoord.xy - u_resolution) / max(u_resolution.y, 1.0);
+    vec2 q = atLocal(p);
+    float d = shape(q);
+    float aa = clamp(0.70 * 0.5 * (max(u_resolution.x, u_resolution.y) / 1080.0), 0.001, 0.09);
+    float coverage = 1.0 - smoothstep(-aa, aa, d);
+    vec3 bg = coverage < 1.0 ? mix(vec3(0.015, 0.02, 0.03), vec3(0.0, 0.015, 0.025), coverage) : vec3(0.0);
+    vec3 inside = fillGlyph(q, d);
+    vec3 displayed = compositeGlyph(p, d, aa, coverage, inside, bg);
+    fragColor = vec4(clamp(displayed, 0.0, 1.0), 1.0);
+}

@@ -1,0 +1,8 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt) {
+    vec2 uv = (vec2(cell) + 0.5) / vec2(textureSize(history, 0));
+    vec4 old = textureLod(history, uv, 0.0);
+    float exposure = 0.15 + 0.7 * gesture.w;
+    if (cell.x % 2 == 1) exposure *= 0.5;
+    float peak = max(old.r, exposure * (1.0 - exp(-0.32 * dt)));
+    return vec4(peak, exposure, peak - exposure, 1.0);
+}

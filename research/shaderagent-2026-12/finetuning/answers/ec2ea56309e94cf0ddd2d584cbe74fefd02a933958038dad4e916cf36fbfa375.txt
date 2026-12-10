@@ -1,0 +1,41 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+out vec4 fragColor;
+
+float hash21(vec2 p) {
+    vec3 s = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    s += dot(s, s.yzx + 33.33);
+    return fract((s.x + s.y) * s.z);
+}
+
+float noise2(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    vec2 w = f*f*(3.0-2.0*f);
+    return mix(mix(hash21(i),hash21(i+vec2(1,0)),w.x),
+               mix(hash21(i+vec2(0,1)),hash21(i+1.0),w.x),w.y);
+}
+
+float noiseStack(vec2 p) {
+    float v=0.0, a=0.52;
+    mat2 turn=mat2(0.8,0.6,-0.6,0.8);
+    for(int i=0;i<4;i++){v+=a*noise2(p);p=turn*p*2.03+vec2(7.1,4.3);a*=0.48;}
+    return v;
+}
+
+vec3 toDisplay(vec3 c) {
+    c=max(c,vec3(0)); return mix(12.92*c,1.055*pow(c,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),c));
+}
+
+float cloud(vec2 q,float t){vec2 p=q*.76-vec2(t*.13,t*.025);float rid=abs(2.0*noiseStack(p*2.1)-1.0);return smoothstep(.19,.65,noiseStack(p*.64)+.36*rid-.10);}
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution, asp=vec2(u_resolution.x/u_resolution.y,1);
+    vec2 lamp=vec2(.70,.67);float sunD=length((uv-lamp)*asp);
+    vec3 sky;sky=mix(vec3(.12,.22,.27),vec3(.012,.03,.09),uv.y);float h=.31+.13*sin(uv.x*8.0+u_time*.19)+.10*noiseStack(vec2(uv.x*5.0,u_time*.1));float dr=uv.y-h;float beam=smoothstep(-.024,.022,dr)*exp(-max(dr,0.0)*6.0)*(.55+.45*noise2(vec2(uv.x*60.0,u_time*.13)));sky+=beam*mix(vec3(.06,.72,.45),vec3(.42,.16,.65),smoothstep(.0,.26,dr));
+    vec2 q=uv*vec2(5.0*asp.x,4.2),sunDir=normalize(vec2(.7,.55));float den=cloud(q,u_time);
+    vec3 cloudColor;float halo=exp(-5.5*sunD);cloudColor=mix(vec3(.65,.72,.81),vec3(.30,.38,.49),den)+halo*(1.0-.70*den)*vec3(.93,.65,.30);
+    vec3 color=mix(sky,cloudColor,clamp(den*.87,0.0,.94));
+    float sea=1.0-smoothstep(.145,.150,uv.y);float w=.5+.5*sin(11.0/max(.023,.195-uv.y)+3.2*noise2(vec2(uv.x*18.0,u_time*.32)));vec3 waterSky=mix(vec3(.045,.11,.18),.60*sky,.27+.47*w);color=mix(color,waterSky,sea);
+    fragColor=vec4(toDisplay(color/(1.0+.34*color)),1.0);
+}

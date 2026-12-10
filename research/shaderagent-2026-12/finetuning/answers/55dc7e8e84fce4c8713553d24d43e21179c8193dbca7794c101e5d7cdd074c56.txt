@@ -1,0 +1,73 @@
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+
+out vec4 fragColor;
+
+const float TAU = 6.28318530718;
+
+float hash12(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+float noise2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 w = f * f * (3.0 - 2.0 * f);
+    return mix(
+        mix(hash12(i), hash12(i + vec2(1.0, 0.0)), w.x),
+        mix(hash12(i + vec2(0.0, 1.0)),
+            hash12(i + vec2(1.0, 1.0)), w.x),
+        w.y
+    );
+}
+
+float fbm(vec2 p) {
+    float value = 0.0;
+    float amplitude = 0.5;
+    for (int i = 0; i < 5; ++i) {
+        value += amplitude * noise2(p);
+        p = p * 2.03 + vec2(17.1, 9.2);
+        amplitude *= 0.5;
+    }
+    return value;
+}
+
+vec3 skyColor(float y) {
+    float t = smoothstep(0.05, 0.95, y);
+    vec3 horizon = vec3(0.048, 0.065, 0.110);
+    vec3 zenith = vec3(0.004, 0.009, 0.029);
+    vec3 col = mix(horizon, zenith, t);
+    col += vec3(0.018, 0.010, 0.021)
+         * exp(-pow((y - 0.24) / 0.19, 2.0));
+    return col;
+}
+
+// A single drifting 2D density sheet, stretched along a diagonal.
+float cloudDensity(vec2 p) {
+    p -= vec2(0.008, 0.0025) * u_time;
+
+    vec2 along = normalize(vec2(1.0, 0.31));
+    vec2 across = vec2(-along.y, along.x);
+    vec2 q = vec2(dot(p, along), dot(p, across));
+
+    vec2 warp = vec2(
+        fbm(q * vec2(1.4, 3.0) + vec2(8.2, 3.1)),
+        fbm(q * vec2(1.8, 2.4) + vec2(31.7, 12.4))
+    );
+    q.y += 0.10 * (warp.x - 0.5)
+         + 0.018 * sin(q.x * 6.0 + warp.y * 5.0);
+    q.x += 0.16 * (warp.y - 0.5);
+
+    float filaments = fbm(q * vec2(3.1,  seventyDummy));
+    return filaments;
+}

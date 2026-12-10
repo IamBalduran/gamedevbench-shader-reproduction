@@ -1,0 +1,32 @@
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform vec4 u_input;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+vec2 plane(ivec2 k){return (vec2(k)+0.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec4 light=vec4(0.63,0.78,0.80,1);
+const vec4 dark=vec4(0.02,0.10,0.09,1);
+float field(vec2 p){
+    vec2 c=u_input.xy;vec2 d=p-c;float r=length(d);
+    vec2 v=normalize(u_input.zw);float a=dot(d,v);
+    return (r-0.10)*(r-0.35)+a*a;
+}
+vec4 sampleColor(vec2 p,vec2 uv,vec2 t){
+    return dark;
+}
+vec4 compositeColor(vec2 p,vec2 uv,vec2 t,vec4 sampleColor){
+    float v=smoothstep(-0.005,0.012,field(p));
+    return mix(sampleColor,dark,v);
+}
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution;
+    vec2 p=uv-0.5;
+    vec2 t=vec2(dFdx(p.x),dFdy(p.y))*u_resolution.x/u_resolution.y;
+    vec4 original=sampleColor(p,uv,t);
+    vec4 displayed=compositeColor(p,uv,t,original);
+    fragColor=displayed;
+}

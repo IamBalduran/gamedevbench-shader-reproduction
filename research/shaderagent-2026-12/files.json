@@ -1,0 +1,60 @@
+{
+  "tag": "shaderagent-research-2026-12-10",
+  "release_assets": [
+    {
+      "file": "benchmark-judge.zip",
+      "bytes": 826072,
+      "sha256": "2582e74c5cc689a8c3f3989a140099a6c6ce1630bc60193fd8508841ef328b3f"
+    },
+    {
+      "file": "benchmark-participant.zip",
+      "bytes": 14177336,
+      "sha256": "252a6dd4dc582677ced00428363e9b30164262667f7d0cfa6a8a6cadcbf84565"
+    },
+    {
+      "file": "datasets-round1-balanced.zip",
+      "bytes": 13984525,
+      "sha256": "d8ac7bc6ab1dc33ced5fd4e8984f2d29c703c6f2924c8ae7d65cbd2790c4a445"
+    },
+    {
+      "file": "datasets-round2-pilot.zip",
+      "bytes": 2391234,
+      "sha256": "c8694429bae326c1135278c235071eb6e11763dcc8f6dee809d202b3630a7a03"
+    },
+    {
+      "file": "datasets-round2-remix.zip",
+      "bytes": 3441503,
+      "sha256": "48d0bbc4a33319c669b9fa209e32393a11f7d65152501ceba6ebced76a324056"
+    },
+    {
+      "file": "datasets-round3-spec.zip",
+      "bytes": 8552545,
+      "sha256": "cf918c196a8e7b355a37dde6dfceaff5d3b13b411b315141efa04df11ff6b5e9"
+    },
+    {
+      "file": "qwen25-coder-7b-round2-pilot-adapter.zip",
+      "bytes": 323016725,
+      "sha256": "5123e47d5eaee4c55b0ab651bff2d8e2acfd2af68ecd8d1b9cb0bc50cef10b8e"
+    },
+    {
+      "file": "qwen25-coder-7b-round2-remix-adapter.zip",
+      "bytes": 323016735,
+      "sha256": "9c73f50b48da92dc513390ba6f0049e4371a542b10c1a677627cdd1af76e8327"
+    },
+    {
+      "file": "qwen25-coder-7b-round3-full-adapter.zip",
+      "bytes": 323016724,
+      "sha256": "dc9943454084c2bda70a14173805179ec6a989793653faafec091465ddf1a2c2"
+    },
+    {
+      "file": "qwen25-coder-7b-round3-half-adapter.zip",
+      "bytes": 323016815,
+      "sha256": "e43b825ec668c3579e2d89f0f2590b3d7835328f801f58e7c13e662486a3b934"
+    },
+    {
+      "file": "qwen25-finetuning-evidence.zip",
+      "bytes": 3464507,
+      "sha256": "0034c5a7466cc87eadeb26a5bd586b1df767d576c3783e2d8124e31c2dca3729"
+    }
+  ]
+}

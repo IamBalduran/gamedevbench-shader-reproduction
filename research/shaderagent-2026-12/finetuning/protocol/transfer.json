@@ -1,0 +1,191 @@
+{
+  "public_prompt_file_sha256": "80a9a9e99808f09e6f4879be9f60486163d1353fc40565bf0ede3df63652ea58",
+  "models": {
+    "r1": {
+      "protocol": {
+        "generation": {
+          "max_tokens": 4096,
+          "n": 1,
+          "seed": 0,
+          "stop_token_ids": [
+            151645,
+            151643
+          ],
+          "temperature": 0,
+          "top_p": 1
+        },
+        "generation_protocol": "official Qwen2.5 chat; no tools; serial; greedy; at most one frozen diagnostic",
+        "launch": {
+          "attention": "sdpa",
+          "backend": "transformers",
+          "context": 16384,
+          "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "precision": "bfloat16",
+          "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+          "transformers_version": "5.26.0",
+          "torch_version": "2.8.0+cu128"
+        }
+      },
+      "source_protocol_sha256": "287479a1ead600ebc956673abff6cca3d8f98fd375705e535dbbb1dd9fd7eab3",
+      "source_files": {
+        "first": {
+          "prediction_sha256": "a51b5cbfdcfcd38c1d99c71aee90710705a39c0dfb276a8306720a9dc72509e7",
+          "scores_sha256": "79ac978bd1b1c69da616e075d4af7d9bce650d650cca3a600c7da439618efb69"
+        },
+        "final": {
+          "prediction_sha256": "5f4f04633d43b4a46272fc26657ff478eb2dc178c30689e123c20fb8f937e8a9",
+          "scores_sha256": "d92719bb492da0a54bd49cbdde961f8e747025aabf030921a2f6ba1c8da607e8"
+        }
+      }
+    },
+    "pilot": {
+      "protocol": {
+        "generation": {
+          "max_tokens": 4096,
+          "n": 1,
+          "seed": 0,
+          "stop_token_ids": [
+            151645,
+            151643
+          ],
+          "temperature": 0,
+          "top_p": 1
+        },
+        "generation_protocol": "official Qwen2.5 chat; no tools; serial; greedy; at most one frozen diagnostic",
+        "launch": {
+          "attention": "sdpa",
+          "backend": "transformers",
+          "context": 16384,
+          "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "precision": "bfloat16",
+          "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+          "transformers_version": "5.26.0",
+          "torch_version": "2.8.0+cu128"
+        }
+      },
+      "source_protocol_sha256": "601470fd0cfb8497a49fb15ad5525e193dedcdc55c756bc904978bba9f7d2c8f",
+      "source_files": {
+        "first": {
+          "prediction_sha256": "e91917834251da4b1f971b43e34184784a75b5768b8ee312e7adae06d4042730",
+          "scores_sha256": "1974041e459721e9a43b5eb42b6e041fe9167bf9063c147188c983c2e946d34e"
+        },
+        "final": {
+          "prediction_sha256": "c3d214f3dfa4ab2b1f250a7193fee4de32cf28ba7a6b78499c6176694ece62a0",
+          "scores_sha256": "02c6b4372946437b8e2d768ca14c5439d5e097c9fe7d5dd1c091d9ad468d044f"
+        }
+      }
+    },
+    "remix": {
+      "protocol": {
+        "generation": {
+          "max_tokens": 4096,
+          "n": 1,
+          "seed": 0,
+          "stop_token_ids": [
+            151645,
+            151643
+          ],
+          "temperature": 0,
+          "top_p": 1
+        },
+        "generation_protocol": "official Qwen2.5 chat; no tools; serial; greedy; at most one frozen diagnostic",
+        "launch": {
+          "attention": "sdpa",
+          "backend": "transformers",
+          "context": 16384,
+          "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "precision": "bfloat16",
+          "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+          "transformers_version": "5.26.0",
+          "torch_version": "2.8.0+cu128"
+        }
+      },
+      "source_protocol_sha256": "6fb85e852add31f5362c9274af6ba172942bcf6bb6e8837b57813e010968147b",
+      "source_files": {
+        "first": {
+          "prediction_sha256": "3c7b1a4c5e3edf1e768e117a5f40ddc0a5969bf0c1de759cb3acd83dcbb734a6",
+          "scores_sha256": "8bab6fa7ad511ecb5a2e311abfad0cbaa302a498544915250bd136af52edfd2f"
+        },
+        "final": {
+          "prediction_sha256": "45bda08fe912ef4f5627ccf48ac753796355149509f783efbdc83eb7ff535a72",
+          "scores_sha256": "76da94d403b7f34bb5940669211cd630498aa5e8f25e6bd3127b956c45ba8806"
+        }
+      }
+    },
+    "r3": {
+      "protocol": {
+        "generation": {
+          "max_tokens": 4096,
+          "n": 1,
+          "seed": 0,
+          "stop_token_ids": [
+            151645,
+            151643
+          ],
+          "temperature": 0,
+          "top_p": 1
+        },
+        "generation_protocol": "official Qwen2.5 chat; no tools; serial; greedy; at most one frozen diagnostic",
+        "launch": {
+          "attention": "sdpa",
+          "backend": "transformers",
+          "context": 16384,
+          "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "precision": "bfloat16",
+          "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+          "transformers_version": "5.26.0",
+          "torch_version": "2.8.0+cu128"
+        }
+      },
+      "source_protocol_sha256": "17742c9037248893c31c1df52c23f4198eb45f7d8458ec9f1d5026d0866c1d50",
+      "source_files": {
+        "first": {
+          "prediction_sha256": "87701990f995103fe2a65dc0494a43118db48afc97d779e0de34f602b4cbda0d",
+          "scores_sha256": "7b95f737a827b03cbcea3613429e8681b611fee20a54acbebcf5c073fb7750be"
+        },
+        "final": {
+          "prediction_sha256": "207ccfccdf88ed172a322a87ed3b273abc908175f95e7e206e9a594776b757e1",
+          "scores_sha256": "deb4ba3bfc7690a42d76cd787d9b01a7a43d3aafe21aeef608c0d6da33598736"
+        }
+      }
+    },
+    "raw": {
+      "protocol": {
+        "generation": {
+          "max_tokens": 4096,
+          "n": 1,
+          "seed": 0,
+          "stop_token_ids": [
+            151645,
+            151643
+          ],
+          "temperature": 0,
+          "top_p": 1
+        },
+        "generation_protocol": "official Qwen2.5 chat; no tools; serial; greedy; at most one frozen diagnostic",
+        "launch": {
+          "attention": "sdpa",
+          "backend": "transformers",
+          "context": 16384,
+          "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "precision": "bfloat16",
+          "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+          "transformers_version": "5.26.0",
+          "torch_version": "2.8.0+cu128"
+        }
+      },
+      "source_protocol_sha256": "85ed6ad6b8e8de101a8748eed2dfd48a8ec25b03c2a107471c239cb0ff66969a",
+      "source_files": {
+        "first": {
+          "prediction_sha256": "95bb1c6d89f652b4a11688fa4fdd0c7438564ad383663fdc589f5fb0de640052",
+          "scores_sha256": "1e0d8951776a2e6b8196cc3619ad2355d7e0d0ccdaeef35d3c12796410414c59"
+        }
+      }
+    }
+  }
+}

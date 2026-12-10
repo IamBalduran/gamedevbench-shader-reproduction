@@ -1,0 +1,158 @@
+#version 300 es
+precision highp float;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+
+out vec4 fragColor;
+
+const float PI = 3.14159265359;
+
+float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+        mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+        mix(hash21(i + vec2(0.0, 1.0)),
+            hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+float fbm(vec2 p) {
+    float value = 0.0;
+    float amplitude = 0.5;
+    for (int i = 0; i < 5; ++i) {
+        value += amplitude * noise(p);
+        p = p * 2.03 + vec2(17.17, 8.31);
+        amplitude *= 0.5;
+    }
+    return value;
+}
+
+vec3 linearColor(vec3 c) {
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)),
+               step(vec3(0.04045), c));
+}
+
+vec3 displayColor(vec3 c) {
+    c = max(c, vec3(0.0));
+    return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+               step(vec3(0.0031308), c));
+}
+
+// A drifting, elongated density sheet, not a volumetric ray march.
+float cloudDensity(vec2 p, float t) {
+    vec2 q = vec2(p.x, p.y - 0.24 * p.x);
+    q -= vec2(t * 0.007, t * 0.0008);
+
+    float warp = fbm(q * vec2(1.25, 3.1) + vec2(3.0, 8.0));
+    q.y += 0.095 * (warp - 0.5);
+    q.x += 0.16 * noise(q * 2.0 + 19.0);
+
+    float body = fbm(q * vec2(1.85, 17.0));
+    float strands = fbm(q * vec2(4.2, 68.0) + vec2(21.0, 7.0));
+    float coverage = fbm(q * vec2(0.85, 3.8) + 31.0);
+    float d = smoothstep(0.35, 0.72,
+                         body * 0.70 + strands * 0.30);
+    d *= smoothstep(0.28, 0.58, coverage);
+    d *= mix(0.50, 1.0, smoothstep(0.30, 0.67, strands));
+
+    float altitude = smoothstep(0.23, 0.40, p.y);
+    return clamp(d * altitude, 0.0, 1.0);
+}
+
+vec3 buildings(vec3 background, vec2 p, float scale,
+               float seed, float base, float heightRange,
+               vec3 tint, float windowStrength) {
+    float gx = p.x * scale;
+    float id = floor(gx);
+    float x = fract(gx);
+    float r = hash21(vec2(id, seed));
+    float height = base + heightRange * (0.22 + 0.78 * r * r);
+    float width = mix(0.69, 0.94, hash21(vec2(id + 5.0, seed)));
+    float aa = max(1.0 / max(u_resolution.y, 1.0), 0.00001);
+    float edge = (0.5 - abs(x - 0.5)) / scale;
+    float side = smoothstep((1.0 - width) * 0.5 / scale - aa,
+                            (1.0 - width) * 0.5 / scale + aa, edge);
+
+    float roof = height;
+    float rooftop = step(0.72, hash21(vec2(id, seed + 11.0)));
+    roof += rooftop * 0.009 *
+            (1.0 - smoothstep(0.13, 0.17, abs(x - 0.5)));
+    float mask = side * (1.0 - smoothstep(roof - aa, roof + aa, p.y));
+
+    vec3 color = tint * mix(0.78, 1.18, hash21(vec2(id, seed + 4.0)));
+    color += vec3(0.012, 0.017, 0.024) *
+             smoothstep(0.0, height, p.y);
+
+    vec2 grid = vec2(x * 5.0, p.y * 125.0);
+    vec2 cell = floor(grid);
+    vec2 f = fract(grid);
+    vec2 fw = max(fwidth(grid), vec2(0.001));
+    vec2 w = smoothstep(vec2(0.26) - fw, vec2(0.26) + fw, f)
+           * (1.0 - smoothstep(vec2(0.62) - fw, vec2(0.62) + fw, f));
+    float lit = step(0.925, hash21(cell + vec2(id * 13.0, seed * 9.0)));
+    float inside = 1.0 - smoothstep(height - 0.012, height - 0.006, p.y);
+    color += linearColor(vec3(1.0, 0.77, 0.40)) *
+             w.x * w.y * lit * inside * windowStrength;
+    return mix(background, color, mask);
+}
+
+void main() {
+    vec2 resolution = max(u_resolution, vec2(1.0));
+    vec2 uv = gl_FragCoord.xy / resolution;
+    float aspect = resolution.x / resolution.y;
+    vec2 p = vec2((uv.x - 0.5) * aspect, uv.y);
+    float pixel = 1.0 / resolution.y;
+
+    // Background: milky horizon, deep blue zenith and a soft solar disc.
+    float elevation = smoothstep(0.12, 1.0, uv.y);
+    vec3 sky = mix(linearColor(vec3(0.78, 0.88, 0.92)),
+                   linearColor(vec3(0.16, 0.39, 0.69)),
+                   pow(elevation, 0.76));
+    vec2 sunPosition = vec2(0.24 * aspect, 0.66);
+    vec2 toSun = sunPosition - p;
+    float sunDistance = length(toSun);
+    vec3 sunlight = linearColor(vec3(1.0, 0.93, 0.77));
+    sky += sunlight * (0.10 * exp(-sunDistance * sunDistance / 0.045)
+                     + 0.24 * exp(-sunDistance * sunDistance / 0.0035));
+    float sunDisc = 1.0 - smoothstep(0.027 - pixel, 0.027 + pixel,
+                                   sunDistance);
+    sky = mix(sky, sunlight * 1.12, sunDisc);
+
+    // Cloud layer: directional density falloff selects the sun-facing rims.
+    float density = cloudDensity(p, u_time);
+    vec2 lightDirection = toSun / max(length(toSun), 0.001);
+    float towardLight = cloudDensity(p + lightDirection * 0.023, u_time);
+    float fartherLight = cloudDensity(p + lightDirection * 0.060, u_time);
+    float silver = clamp((density - towardLight) * 4.0, 0.0, 1.0);
+    silver *= smoothstep(0.015, 0.18, density);
+    float shade = clamp(0.7 * towardLight + 0.3 * fartherLight, 0.0, 1.0);
+    vec3 cloud = mix(linearColor(vec3(0.96, 0.97, 0.96)),
+                     linearColor(vec3(0.61, 0.72, 0.83)), shade * 0.65);
+    cloud += sunlight * silver * 0.65;
+    float opacity = 1.0 - exp(-density * 2.25);
+    vec3 color = mix(sky, cloud, opacity);
+
+    // Foreground: staggered silhouettes with sparse, stable window lights.
+    color = buildings(color, p, 29.0, 3.0, 0.105, 0.105,
+                      linearColor(vec3(0.43, 0.54, 0.64)), 0.10);
+    color = buildings(color, p, 21.0, 17.0, 0.060, 0.115,
+                      linearColor(vec3(0.25, 0.34, 0.44)), 0.30);
+    color = buildings(color, p, 15.0, 39.0, 0.025, 0.100,
+                      linearColor(vec3(0.11, 0.17, 0.25)), 0.55);
+
+    color = displayColor(color);
+    color += (hash21(gl_FragCoord.xy) - 0.5) / 255.0;
+    fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+}

@@ -1,0 +1,72 @@
+{
+  "case": "mesh-corrugated-mirror-printed-height-wrap",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 Laptop GPU (0x00002757) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "resolution": [
+    96,
+    64
+  ],
+  "times": [
+    0.65,
+    2.7
+  ],
+  "original_frame_replay_exact": true,
+  "description": "Original shaders; swap only the indicated R channel for the same asymmetric staircase texture. Count pixels whose largest RGB channel difference exceeds 2/255. Each candidate compared with its own frozen render.",
+  "sources": {
+    "r3": "6a4e26ba24180c8c2a0cf1611b19963c9161aae4aa0a2146b37f7ae809644087",
+    "r1": "6a4e26ba24180c8c2a0cf1611b19963c9161aae4aa0a2146b37f7ae809644087"
+  },
+  "measurements": [
+    {
+      "model": "r3",
+      "changed_channel": "u_depth.r",
+      "changed_pixels_max_channel_gt_2": [
+        0,
+        0
+      ],
+      "max_channel_delta8_by_frame": [
+        0,
+        0
+      ]
+    },
+    {
+      "model": "r3",
+      "changed_channel": "u_aux.r",
+      "changed_pixels_max_channel_gt_2": [
+        1534,
+        1532
+      ],
+      "max_channel_delta8_by_frame": [
+        99,
+        114
+      ]
+    },
+    {
+      "model": "r1",
+      "changed_channel": "u_depth.r",
+      "changed_pixels_max_channel_gt_2": [
+        0,
+        0
+      ],
+      "max_channel_delta8_by_frame": [
+        0,
+        0
+      ]
+    },
+    {
+      "model": "r1",
+      "changed_channel": "u_aux.r",
+      "changed_pixels_max_channel_gt_2": [
+        1534,
+        1532
+      ],
+      "max_channel_delta8_by_frame": [
+        99,
+        114
+      ]
+    }
+  ],
+  "comparison_models": {
+    "r1": "unchanged first-round LoRA",
+    "r3": "frozen A, 0.5 of B update"
+  }
+}

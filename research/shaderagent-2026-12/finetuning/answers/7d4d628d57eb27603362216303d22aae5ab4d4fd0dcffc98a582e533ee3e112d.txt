@@ -1,0 +1,58 @@
+ ```glsl
+@@ shader.vert
+#version 300 es
+layout(location = 0) in vec2 a_uv;
+layout(location = 1) in vec3 a_position;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+
+out vec2 v_uv;
+
+void main() {
+    v_uv = a_uv;
+    vec3 position = a_position;
+    position.y += sin(a_uv.x * 10.0 + u_time) * 0.1;
+    position.z += cos(a_uv.y * 10.0 + u_time) * 0.1;
+    gl_Position = vec4(position, 1.0);
+}
+```
+
+```glsl
+@@ shader.frag
+#version 300 es
+precision mediump float;
+
+in vec2 v_uv;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform vec4 u_color;
+uniform vec4 u_depth;
+uniform vec4 u_normal;
+uniform vec4 u_aux;
+
+out vec4 fragColor;
+
+void main() {
+    vec2 uv = v_uv * 2.0 - 1.0;
+    uv.x *= u_resolution.x / u_resolution.y;
+
+    float wave = sin(uv.x * 10.0 + u_time) * 0.1;
+    float arch = cos(uv.y * 10.0 + u_time) * 0.1;
+    vec3 position = vec3(uv.x, wave + arch, uv.y);
+
+    vec3 normal = vec3(0.0, 1.0, 0.0);
+    normal = normalize(normal);
+
+    vec3 lightDir = normalize(vec3(1.0, 1.0, 1.0));
+    float diffuse = max(dot(normal, lightDir), 0.0);
+
+    vec3 viewDir = normalize(-position);
+    vec3 halfDir = normalize(lightDir + viewDir);
+    float specular = pow(max(dot(normal, halfDir), 0.0), 32.0);
+
+    vec3 color = u_color.rgb * (diffuse + specular);
+
+    fragColor = vec4(color, u_color.a);
+}
+```

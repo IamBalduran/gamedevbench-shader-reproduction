@@ -1,0 +1,28 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+mat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+vec2 field(vec2 p){
+    vec2 q=mat2(.9,-.34,.34,.9)*p;float a=length(q),b=mod(a+.17,.47)-.235;
+    float rope=1.-smoothstep(-.012,.012,b);return vec2(a,rope);
+}
+vec2 domainPoint(){
+    vec2 p=(gl_FragCoord.xy-.5*u_resolution)/u_resolution.y;
+    return turn(.34)*p;
+}
+vec3 pigment(float h){return mix(pow(vec3(.063,.11,.14),vec3(2.2)),pow(vec3(.63,.76,.75),vec3(2.2)),smoothstep(0.,1.,h));}
+float pattern(vec2 p){
+    vec2 d=field(p);float a=smoothstep(.012,.13,abs(d.x));
+    return clamp(.64+.36*smoothstep(0.,.12,d.y)+.34*a+.25*cos(36.*p.y),0.,1.);
+}
+vec3 shade(float h,float e){float level=smoothstep(.39,.66,h);return mix(pigment(level*.85),mix(vec3(.80,.11,.13),vec3(.53,.31,.10),level),.35+.18*e);}
+void main(){
+    vec2 p=domainPoint();
+    float h=clamp(pattern(p),0.,1.);
+    float e=smoothstep(.12,.88,h);
+    vec3 color=shade(h,e);
+    fragColor=vec4(pow(clamp(color,0.,1.),vec3(1./2.2)),1.);
+}

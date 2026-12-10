@@ -1,0 +1,90 @@
+{
+  "case": "grid-excitable-depthbarrier-dual_drop-dye",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 Laptop GPU (0x00002757) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "width": 96,
+  "height": 64,
+  "phase": 2,
+  "time_seconds": 2.7,
+  "description": "Original initialization and unmodified update shaders, actual benchmark depth fixture phase 2. Insert one state pass directly after initialization in both conditions. Control copies RG. Intervention sets G = 0.8 * R while preserving R. Replace only final display with a state readback. Float32 pre-display R and G recorded after 0,1,4,8 physical updates. This is a diagnostic, not a benchmark regrade.",
+  "runtime_sha256": "cceb20d6cb3efa0c765ace79d089537175405208e82242471b833c2358dfd59a",
+  "sources": {
+    "r3": {
+      "answer_sha256": "bad2c5bc5bfc0d9668612ad7f84c7e19bf40dad354fe59eaa3488f0028bd8d4b",
+      "step_sha256": "af63a54f11817ca490ed6b98191ecf39afca2bef0d671ca311e95683bea7c08a"
+    },
+    "r1": {
+      "answer_sha256": "fb87eeaaba6516222861a26d51f51127e3ddfeecd1b5bcddcda5aff9e0e4e4c7",
+      "step_sha256": "af63a54f11817ca490ed6b98191ecf39afca2bef0d671ca311e95683bea7c08a"
+    }
+  },
+  "measurements": [
+    {
+      "model": "r3",
+      "step": 0,
+      "ordinary_recovery_max": 0.0,
+      "ordinary_recovery_pixels_over_1e_5": 0,
+      "max_excitation_change_after_G_pulse": 0.0,
+      "excitation_pixels_changed_after_G_pulse_1e_5": 0
+    },
+    {
+      "model": "r3",
+      "step": 1,
+      "ordinary_recovery_max": 0.0,
+      "ordinary_recovery_pixels_over_1e_5": 0,
+      "max_excitation_change_after_G_pulse": 0.0,
+      "excitation_pixels_changed_after_G_pulse_1e_5": 0
+    },
+    {
+      "model": "r3",
+      "step": 4,
+      "ordinary_recovery_max": 0.0,
+      "ordinary_recovery_pixels_over_1e_5": 0,
+      "max_excitation_change_after_G_pulse": 0.0,
+      "excitation_pixels_changed_after_G_pulse_1e_5": 0
+    },
+    {
+      "model": "r3",
+      "step": 8,
+      "ordinary_recovery_max": 0.0,
+      "ordinary_recovery_pixels_over_1e_5": 0,
+      "max_excitation_change_after_G_pulse": 0.0,
+      "excitation_pixels_changed_after_G_pulse_1e_5": 0
+    },
+    {
+      "model": "r1",
+      "step": 0,
+      "ordinary_recovery_max": 0.0,
+      "ordinary_recovery_pixels_over_1e_5": 0,
+      "max_excitation_change_after_G_pulse": 0.0,
+      "excitation_pixels_changed_after_G_pulse_1e_5": 0
+    },
+    {
+      "model": "r1",
+      "step": 1,
+      "ordinary_recovery_max": 0.0,
+      "ordinary_recovery_pixels_over_1e_5": 0,
+      "max_excitation_change_after_G_pulse": 0.0,
+      "excitation_pixels_changed_after_G_pulse_1e_5": 0
+    },
+    {
+      "model": "r1",
+      "step": 4,
+      "ordinary_recovery_max": 0.0,
+      "ordinary_recovery_pixels_over_1e_5": 0,
+      "max_excitation_change_after_G_pulse": 0.0,
+      "excitation_pixels_changed_after_G_pulse_1e_5": 0
+    },
+    {
+      "model": "r1",
+      "step": 8,
+      "ordinary_recovery_max": 0.0,
+      "ordinary_recovery_pixels_over_1e_5": 0,
+      "max_excitation_change_after_G_pulse": 0.0,
+      "excitation_pixels_changed_after_G_pulse_1e_5": 0
+    }
+  ],
+  "comparison_models": {
+    "r1": "unchanged first-round LoRA",
+    "r3": "frozen A, 0.5 of B update"
+  }
+}

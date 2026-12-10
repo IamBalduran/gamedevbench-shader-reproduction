@@ -1,0 +1,19 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt) {
+    vec2 uv = (vec2(cell) + 0.5) / vec2(textureSize(history, 0));
+    vec4 pos = textureLod(history, uv, 0.0);
+    vec2 g = gesture.xy;
+    float g2 = gesture.z;
+    float g3 = gesture.w;
+    float dx = 0.0, dy = 0.0;
+    for (int y = -1; y <= 1; ++y) {
+        for (int x = -1; x <= 1; ++x) {
+            vec4 n = textureLod(history, (vec2(cell + ivec2(x, y)) + 0.5) / vec2(textureSize(history, 0)), 0.0);
+            dx += n.r; dy += n.g;
+        }
+    }
+    dx -= 4.0 * pos.r;
+    dy -= 4.0 * pos.g;
+    float next = pos.r + 0.89 * (pos.r - pos.g) + 0.19 * (dx + dy);
+    if (length(g - vec2(cell)) <= 0.095 && g2 > 0.5) next += 0.18 * g3;
+    return vec4(next, pos.r, 0.0, 1.0);
+}

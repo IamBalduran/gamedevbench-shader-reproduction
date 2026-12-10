@@ -1,0 +1,113 @@
+# 数值函数
+
+共 109 道。
+
+- [单根毛发的近场散射与色素吸收](mitsuba-hair.md) · 已随包提供
+- [依据稀疏采样的驻留状态逐级回退](khronos-sparse-image-resident-fallback.md) · 已随包提供
+- [遮挡物搜索与可变半影](filament-pcss-shadow.md) · 已随包提供
+- [回向光源的逆反射波瓣](three-webgpu_materials_retroreflection.md) · 已随包提供
+- [HDR 纹理的 BC6H 块编码与分区误差](github-62e23954f406.md) · 已随包提供
+- [水线上下界面与水下反射分支](github-a876c78abb2e.md) · 已随包提供
+- [高度蒙版风摆、压倒与薄叶背光](gdsh-subsurface-scattering-foliage-with-trampling-and-wind.md) · 已随包提供
+- [有限包围体内的火焰步进与软交界](gdsh-spatial-fire-raymarched.md) · 已随包提供
+- [低样本间接光的 reservoir 重采样与历史复用](github-ea03e0a68ad6.md) · 已随包提供
+- [粗糙屏幕反射的命中点重投影与降噪](three-webgpu_postprocessing_ssr_stochastic.md) · 已随包提供
+- [柱面径向 UV 的扭转与发光带](three-webgpu_tsl_vfx_tornado.md) · 已随包提供
+- [清漆内反射造成的基底暗化](github-f01068675e48.md) · 已随包提供
+- [由场景法线和深度决定屏幕积霜](gdsh-screen-space-frost-with-volumetric-snow.md) · 已随包提供
+- [连接光源与相机子路径的光照采样](github-97c97d03dcd9.md) · 已随包提供
+- [脸部阴影边界的双向屏幕空间皮肤扩散](jimenez-separable-skin.md) · 已随包提供
+- [深度与重建法线的掠射角稳健描边](gdsh-high-quality-post-process-outline.md) · 已随包提供
+- [二维 SDF 软阴影与局部 PBR 光照](gdsh-drop-in-pbr-2d-lighting-system-with-soft-shadows-and-ambient-occlusion.md) · 已随包提供
+- [六向烟雾图集的运行时重光照](github-9ba2798b1ea1.md) · 已随包提供
+- [四色印刷网角与套色叠加](gdsh-canvas-item-halftone-shader.md) · 已随包提供
+- [串联偏振片的消光与重新透光](mitsuba-polarizer.md) · 已随包提供
+- [亚像素发丝边缘的连续覆盖率](tressfx-coverage.md) · 已随包提供
+- [通过驻留表把虚拟 UV 映射到实际图集页](wicked-vt-atlas-lookup.md) · 已随包提供
+- [沿深度和法线边界保留软阴影细节](amd-ray-shadow-denoiser.md) · 已随包提供
+- [多叶 BSDF 的求值、采样与 PDF 一致性](github-910e9c886773.md) · 已随包提供
+- [坡度方差驱动的海面镜面过滤](github-76fc78aedc94.md) · 已随包提供
+- [四邻域位置重建动态布面法线](three-webgpu_compute_cloth.md) · 已随包提供
+- [稀疏密度体的随机介质光传输](github-02fc62f75254.md) · 已随包提供
+- [预计算光场探针中的分段射线追踪](github-f77fd3caead5.md) · 已随包提供
+- [光束投影面积焦散与三通道色散](github-c5e861d6b12a.md) · 已随包提供
+- [昼夜终止线与夜光输出合成](three-webgpu_tsl_earth.md) · 已随包提供
+- [光谱薄膜的分支概率与透射权重](github-8991183371bc.md) · 已随包提供
+- [二维云高度曲线、差分法线与限色明暗](gdsh-pixel-cloud-shader.md) · 已随包提供
+- [GTAO 的地平线遮挡与 SSAO 对照](three-webgpu_postprocessing_ao.md) · 已随包提供
+- [三维 LUT 的半纹素寻址与分级强度](three-3d-lut-grading.md) · 已随包提供
+- [发束透明排序 · 逐像素链表与有限深度缓冲](tressfx-ppll.md) · 已随包提供
+- [以硬件 sampler feedback 记录最细请求 LOD](xbox-minmip-sampler-feedback.md) · 已随包提供
+- [用同一批遮挡样本重塑阴影边缘](filament-dpcf-shadow.md) · 已随包提供
+- [UV 变换下的纹理导数与法线解码](github-8991b851cfb7.md) · 已随包提供
+- [像素海面的太阳反光带与分层色块](gdsh-procedural-pixelated-sea-shader.md) · 已随包提供
+- [固定衣料表面的动态褶皱法线](gdsh-procedural-cloth-wrinkles-shader.md) · 已随包提供
+- [屏幕空间半球可见性与间接漫反射](github-09d4648420ea.md) · 已随包提供
+- [用速度缓存定向实例并连接粒子](three-webgpu_tsl_vfx_linkedparticles.md) · 已随包提供
+- [湿区掩码与多相雨滴法线响应](gdsh-rain-puddles-v1.md) · 已随包提供
+- [第二可见层的材质 ID 编解码与局部后处理](gdsh-selective-post-processing-via-material-id-masking-on-a-second-visibility-layer.md) · 已随包提供
+- [发束内部的光程衰减与自阴影](tressfx-shadow.md) · 已随包提供
+- [可预滤波的四矩可见性重建](mjp-four-moment-shadow.md) · 已随包提供
+- [从轨道俯视时的大气段透射与地表合成](github-a91dd7309493.md) · 已随包提供
+- [球谐辐亮度的体素邻域传播](github-0227db4fa25b.md) · 已随包提供
+- [温湿度、坡度与高度的地表材质分区](github-3a1c8d7a7c1b.md) · 已随包提供
+- [雨滴层的屏幕折射与局部模糊](gdsh-rain-on-glass-2.md) · 已随包提供
+- [粗糙玻璃的屏幕折射与归一化高斯采样](gdsh-frosted-glass-gaussian-blur.md) · 已随包提供
+- [噪声阈值内外焰及四邻域描边](gdsh-cartoon-3d-fire.md) · 已随包提供
+- [二维视野遮挡和有限色阶的战争迷雾](gdsh-2d-retro-dithered-lighting-fog-of-war.md) · 已随包提供
+- [按视深分配阴影图并混合相邻级](mjp-stable-shadow-cascades.md) · 已随包提供
+- [切线方向贴图控制拉丝金属的高光走向](three-gltf-brushed-anisotropy.md) · 已随包提供
+- [视差遮挡的自阴影与轮廓裁切](gdsh-improved-spom-with-outline-detection-and-self-shadowing.md) · 已随包提供
+- [空云区大步进与入云回退](github-175433cc5b27.md) · 已随包提供
+- [表面 surfel 辐亮度缓存的更新与汇聚](github-7f5d5e3a893c.md) · 已随包提供
+- [碰撞高度缓存驱动雨滴与涟漪同步](three-webgpu_compute_particles_rain.md) · 已随包提供
+- [把轮胎轨迹纹理同时写成地表颜色与凹陷](gdsh-car-tracks-on-snow-or-sand-using-viewport-textures-and-particles.md) · 已随包提供
+- [场景深度与粒子深度差驱动透明度](three-webgpu_particles_soft.md) · 已随包提供
+- [冰面裂纹与下层纹理的视角视差](three-webgpu_parallax_uv.md) · 已随包提供
+- [彩色体积聚光束的低样本时域累积](three-webgpu_volume_lighting_traa.md) · 已随包提供
+- [亮度分层排线与笔触扰动](gdsh-mobius-outline-hatching.md) · 已随包提供
+- [按倾角与方位采样 IES 实测配光](three-ies-photometric.md) · 已随包提供
+- [矩形光源在漫反射和粗糙高光上的形状](unity-adam-rect-shadow.md) · 已随包提供
+- [两阶段接触精化的视差交点搜索](gdsh-contact-refinement-parallax-mapping.md) · 已随包提供
+- [岸线折射的前景拒绝与浅水吸收色](gdsh-absorption-based-stylized-water.md) · 已随包提供
+- [三维焦散光场中的水体消光积分](github-1c24b33cf68a.md) · 已随包提供
+- [打包球谐系数的恢复与局部辐照度查询](github-c187342228e7.md) · 已随包提供
+- [岩壁与地面的世界空间接缝过渡](gdsh-terrain-mesh-blending-godot-4-3.md) · 已随包提供
+- [按景深调节笔触的印象派点彩后处理](gdsh-skyward-sword-pointillism-with-depth.md) · 已随包提供
+- [关卡遮挡物上的有序网点透视](three-webgpu_tsl_occlusion_dither.md) · 已随包提供
+- [速度缓冲驱动的物体运动模糊](three-webgpu_postprocessing_motion_blur.md) · 已随包提供
+- [测量的蝶翼反射 · 按角度重建光谱](mitsuba-measured.md) · 已随包提供
+- [随机六角纹理采样与显式梯度保真](gdsh-stochastic-hex-tiling-mikkelsens-adaptation.md) · 已随包提供
+- [位移海面 LOD 渐变与雅可比白沫](github-55a30a7e4dec.md) · 已随包提供
+- [相机朝向的树冠体纹理切片与 alpha 裁切](gdsh-volumetric-billboards-3d-texture-sampled-by-plane-stacking.md) · 已随包提供
+- [程序飞溅遮罩的融合与断裂](gdsh-procedural-metaballic-splash.md) · 已随包提供
+- [机械剖视图的角向裁切与背面着色](three-webgpu_tsl_angular_slicing.md) · 已随包提供
+- [随表面受光改变覆盖率的半色调网点](three-webgpu_tsl_halftone.md) · 已随包提供
+- [可倾斜卡牌的局部全息箔材质](gdsh-2d-holographic-card-shader.md) · 已随包提供
+- [年轮与纵向纤维的木材坐标场](three-webgpu_tsl_wood.md) · 已随包提供
+- [建筑窗户的盒内交点与房间图集采样](gdsh-fake-window-interior-shader.md) · 已随包提供
+- [预计算焦散方向样本的 cubemap 插值](github-05de82b66f2f.md) · 已随包提供
+- [像素图集的分面寻址、边缘饰带与逐帧动画](gdsh-pixel-art-tileset-texture-mapping-with-trim-animation-godot-4.md) · 已随包提供
+- [局部盒投影纠正室内环境反射的视差](three-webgpu_materials_envmaps_bpcem.md) · 已随包提供
+- [同一裂缝场驱动多通道熔岩材质](gdsh-stylized-lava-improved.md) · 已随包提供
+- [粗糙平面反射的分级模糊](three-webgpu_reflection_roughness.md) · 已随包提供
+- [角色眼睛的程序虹膜、视线与高光遮罩](gdsh-anime-style-eyes-procedural-anime-eye-shader.md) · 已随包提供
+- [双尺度噪声生成大理石纹脉](gdsh-procedural-marble-shader.md) · 已随包提供
+- [程序彩窗的分片着色、铅条与法线边缘](gdsh-procedural-stained-glass-shader.md) · 已随包提供
+- [沿打印方向生成 FDM 层纹与远距滤波](gdsh-realistic-fdm-3d-printed-shader-material.md) · 已随包提供
+- [无贴图的海面卡通泡沫网](gdsh-wind-waker-water-no-textures-needed.md) · 已随包提供
+- [清漆内折射与金属微片闪点](github-7dcca9528d6b.md) · 已随包提供
+- [两类顶点动画纹理的逐帧解码](sidefx-project-titan-train-destruction-fx.md) · 已随包提供
+- [探针距离矩可见性与跨体积辐照度查询](github-432b9988f8df.md) · 已随包提供
+- [冲击贴花多通道同步与动画过渡](sidefx-impact-decals.md) · 已随包提供
+- [Pyro 图集中法线、发光、透明度的通道解包](sidefx-channel-packing-pyro-data-using-the-texture-sheets-rop.md) · 已随包提供
+- [血液喷溅的逐顶点位移与法线回放](purchased-blood-godot.md) · 需补本地依赖
+- [雾片的深度交界、视角淡出与风噪声](purchased-easy-fog-godot.md) · 已随包提供
+- [爆炸火球在相邻图集帧间的运动补偿](purchased-explosions-godot.md) · 已随包提供
+- [冰晶能量层的 RGB 错位、HDR 发光与交界淡化](purchased-ice-crystal-spell-godot.md) · 已随包提供
+- [闪电屏幕扰动的顺序抓取与分层合成](purchased-lightning-attack-godot.md) · 已随包提供
+- [移动物体两侧与背流区泡沫的同步](purchased-river-water-godot.md) · 已随包提供
+- [龙卷粒子状态更新到网格实例缓冲的传递](purchased-skill-vfx-godot.md) · 已随包提供
+- [距离场与局部边界控制的体积雾注入](purchased-ultra-volumetrics-godot.md) · 已随包提供
+- [斩击轮廓位移与片元溶解遮罩的同步](purchased-vfx18-godot.md) · 已随包提供
+- [半透明投影颜色对遮挡后方体积光的影响](purchased-volumetric-lights-godot.md) · 已随包提供

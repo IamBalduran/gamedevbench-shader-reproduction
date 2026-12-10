@@ -1,0 +1,215 @@
+{
+  "public_prompt_file_sha256": "ca83fa9ecbffcdafa9ba3941237cf70951ef62fe7a8f53b7841e3f568fa43bd1",
+  "models": {
+    "base": {
+      "protocol": {
+        "generation": {
+          "max_tokens": 4096,
+          "n": 1,
+          "seed": 0,
+          "stop_token_ids": [
+            151645,
+            151643
+          ],
+          "temperature": 0,
+          "top_p": 1
+        },
+        "generation_protocol": "official Qwen2.5 chat template; no tools; one serial request; greedy",
+        "launch": {
+          "attention": "sdpa",
+          "backend": "transformers",
+          "context": 16384,
+          "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "precision": "bfloat16",
+          "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+          "transformers_version": "5.26.0",
+          "torch_version": "2.8.0+cu128"
+        }
+      },
+      "source_protocol_sha256": "342e4de5af0ddbab1fa29ff1fb0b4a3683015320cc3487f189029aba68cf1ee1",
+      "source_files": {
+        "first": {
+          "prediction_sha256": "a5e494000c01171c541952ebcfa483c7fb72f9b211908d01079d71e8f8684b7f",
+          "scores_sha256": "4e9a281de55129c5b22a84c7b3de9915ca8dd2bf733e9e9d155037d92a5d6e1c"
+        },
+        "final": {
+          "prediction_sha256": "782f6329147fc13d0aaaa79b05d28355d0ab6c34b77ae7f0b6055903c153cd10",
+          "scores_sha256": "97814dc6f88f70ecc1803e22b59cf9369f737af4ec443db3f80cb809926ded47"
+        }
+      }
+    },
+    "r1": {
+      "protocol": {
+        "generation": {
+          "max_tokens": 4096,
+          "n": 1,
+          "seed": 0,
+          "stop_token_ids": [
+            151645,
+            151643
+          ],
+          "temperature": 0,
+          "top_p": 1
+        },
+        "generation_protocol": "official Qwen2.5 chat; no tools; serial; greedy",
+        "launch": {
+          "attention": "sdpa",
+          "backend": "transformers",
+          "context": 16384,
+          "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "precision": "bfloat16",
+          "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+          "transformers_version": "5.26.0",
+          "torch_version": "2.8.0+cu128"
+        }
+      },
+      "source_protocol_sha256": "37d09af4fd2f5590883daedf758d8b228e661559df875597d0272c4854526404",
+      "source_files": {
+        "first": {
+          "prediction_sha256": "e906fb9d618ca9dcd467c3351a6db9f08ebdf625b982f50a0d360ed9d9d6f84a",
+          "scores_sha256": "1a701943d44a9b550db01907870eaf45175c94bda17e249ba3e6f8f1143620e0"
+        },
+        "final": {
+          "prediction_sha256": "626d045529429419ec2e776b885f33451b147721eeaa3c02ba419a01a7767631",
+          "scores_sha256": "6fe9129f786f840d7e73226aad64d3a87a7f544be38dbb1410b98dfac3c50e37"
+        }
+      }
+    },
+    "astra": {
+      "protocol": {
+        "model": "gpt-6-astra",
+        "reasoning_effort": "medium",
+        "tool_policy": "protocol can expose tools, observed non-text items rejected; rendering and compiler diagnostics only after submission",
+        "output_limit": "Codex turn/start exposes no per-turn token limit; actual usage recorded per turn",
+        "backend": "Official Codex app-server, one fresh text-only context per attempted answer."
+      },
+      "source_protocol_sha256": "972dd44de4012ee21e3c05707a9fb0967acdad9ac9bdbcc84e34661f2c87bf00",
+      "source_files": {
+        "first": {
+          "prediction_sha256": "6cef0305e5c96714f3811c41c6070c68eb590f1dbd1cf5150858dac969b5c261",
+          "scores_sha256": "329d0c17fb55ecfb79b7ed96e7032dc548a44a7d201acd8e75c28976806f0bdc"
+        },
+        "final": {
+          "prediction_sha256": "ad65f0b84664fcfe59c5171ba5abe9d394b5db0d3fa69db2db9545a88c35d9df",
+          "scores_sha256": "14c2775b70c7df93ffac35a412ded4df849bd9087f379ed7d4f4c082c597a57f"
+        }
+      }
+    },
+    "pilot": {
+      "protocol": {
+        "generation": {
+          "max_tokens": 4096,
+          "n": 1,
+          "seed": 0,
+          "stop_token_ids": [
+            151645,
+            151643
+          ],
+          "temperature": 0,
+          "top_p": 1
+        },
+        "generation_protocol": "official Qwen2.5 chat; no tools; serial; greedy",
+        "launch": {
+          "attention": "sdpa",
+          "backend": "transformers",
+          "context": 16384,
+          "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "precision": "bfloat16",
+          "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+          "transformers_version": "5.26.0",
+          "torch_version": "2.8.0+cu128"
+        }
+      },
+      "source_protocol_sha256": "908044c2ef395e20e2a8cb55bdc62611e8c41c3ca78b7baf6b2445751e294125",
+      "source_files": {
+        "first": {
+          "prediction_sha256": "32c3b6e342166b9adb539d681d8bfef2a642f5f9d1e6403e2b9ee94022c80e55",
+          "scores_sha256": "449901f21aa0d2107d8fa140192bdaae695744f155aa0022e5db97e455e36479"
+        },
+        "final": {
+          "prediction_sha256": "736f64de5f658030217643bfd63b7a134d4b6ddacccca694378782c81bda6263",
+          "scores_sha256": "04f977e485679ed9fcb5f25c30459170b97cca5f6c36b26b7ac5bafdeed7bb66"
+        }
+      }
+    },
+    "remix": {
+      "protocol": {
+        "generation": {
+          "max_tokens": 4096,
+          "n": 1,
+          "seed": 0,
+          "stop_token_ids": [
+            151645,
+            151643
+          ],
+          "temperature": 0,
+          "top_p": 1
+        },
+        "generation_protocol": "official Qwen2.5 chat; no tools; serial; greedy",
+        "launch": {
+          "attention": "sdpa",
+          "backend": "transformers",
+          "context": 16384,
+          "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "precision": "bfloat16",
+          "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+          "transformers_version": "5.26.0",
+          "torch_version": "2.8.0+cu128"
+        }
+      },
+      "source_protocol_sha256": "5b4d53c2151dd3b6cbf7bba10cb09eedf61dbc71954e34cfadb834e35904af5d",
+      "source_files": {
+        "first": {
+          "prediction_sha256": "593b2054f042c5bf3867fcdb9e59fe44490e84e58202a7bbf8d87263eec08825",
+          "scores_sha256": "449fb6782b505821a14b1a39fca9986b26ba1e832fac328cf3763d83f0fe2750"
+        },
+        "final": {
+          "prediction_sha256": "cbdaee65c340f5b1104ab10788cd5321290851a4bb7131a89835cf730d92af8e",
+          "scores_sha256": "a03cae4d287bb15e6b454052fe5748f00cdebf886d339fe7f0328858bc5e91c9"
+        }
+      }
+    },
+    "r3": {
+      "protocol": {
+        "generation": {
+          "max_tokens": 4096,
+          "n": 1,
+          "seed": 0,
+          "stop_token_ids": [
+            151645,
+            151643
+          ],
+          "temperature": 0,
+          "top_p": 1
+        },
+        "generation_protocol": "official Qwen2.5 chat; no tools; serial; greedy",
+        "launch": {
+          "attention": "sdpa",
+          "backend": "transformers",
+          "context": 16384,
+          "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+          "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "precision": "bfloat16",
+          "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+          "transformers_version": "5.26.0",
+          "torch_version": "2.8.0+cu128"
+        }
+      },
+      "source_protocol_sha256": "f11e4afa076306c8b484f633bf61e04c6a2188a4a36fd5dca29477547455549c",
+      "source_files": {
+        "first": {
+          "prediction_sha256": "70654382883b6a13e298754c48c48b6f19c8eca356438ef377bdc2d20158681d",
+          "scores_sha256": "cd4112b69755f5100e54af1d9a0696568f4bf79e78dabaf48ac8ab335f23d16c"
+        },
+        "final": {
+          "prediction_sha256": "20fbda6c9f44345b7bf40b6a3eb5a4d4888835bd4373623790e8a2991a0f6849",
+          "scores_sha256": "584456c44146d02501fc70caafd5aeb83439bc5bea504a20164adf27b9ec8212"
+        }
+      }
+    }
+  }
+}

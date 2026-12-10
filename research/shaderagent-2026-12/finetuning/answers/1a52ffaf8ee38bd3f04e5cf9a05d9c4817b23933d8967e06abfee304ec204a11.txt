@@ -1,0 +1,27 @@
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform vec4 u_input;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+vec2 plane(ivec2 k){return (vec2(k)+0.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec4 light=vec4(0.63,0.78,0.80,1);
+const vec4 dark=vec4(0.047,0.145,0.188,1);
+const vec4 background=vec4(0.9098,0.8824,0.8275,1);
+float segment(vec2 p,vec2 a,vec2 b){vec2 v=b-a;return length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.0,1.0));}
+float field(vec2 p){
+    vec2 c=u_input.xy;vec2 d=p-c;float r=length(d);
+    vec2 dir=normalize(u_input.zw);float a=dot(d,dir);
+    return .12+smoothstep(.001,.004,abs(a-.12*r));
+}
+vec4 drawGlyph(vec2 p){return background;}
+vec4 compositeGlyph(vec2 p,vec4 b,vec4 g){return g;}
+void main(){
+    vec2 p=(gl_FragCoord.xy-.5*u_resolution)/u_resolution.y;
+    float aa=max(.70/u_resolution.y,.70*fwidth(field(p)));
+    float mask=1.-smoothstep(-aa,aa,field(p));
+    fragColor=compositeGlyph(p,drawGlyph(p),vec4(light*mask,dark));
+}

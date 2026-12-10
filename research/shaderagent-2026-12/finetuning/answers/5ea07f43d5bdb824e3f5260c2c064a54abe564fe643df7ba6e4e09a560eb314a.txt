@@ -1,0 +1,14 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt){
+    vec2 size=vec2(textureSize(history,0));
+    vec2 uv=(vec2(cell)+0.5)/size;
+    vec4 current=textureLod(history,uv,0.);
+    vec2 pos=current.rg;
+    vec2 velocity=vec2(0.89*current.rg-0.19*current.rg);
+    for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){
+        vec2 n=pos+vec2(x,y)*vec2(1./size);
+        velocity+=vec2(textureLod(history,n,0.).r);
+    }
+    velocity*=0.25;
+    if(length(uv-gesture.xy)<=0.095 && gesture.z>0.5) velocity+=vec2(0.18*gesture.w);
+    return vec4(pos+velocity,current.rg,0.,1.);
+}

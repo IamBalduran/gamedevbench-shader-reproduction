@@ -1,0 +1,343 @@
+{
+  "procedure": "Second reviewer, all unique final R1 and R3 images recoded in random order. Historical pilot was outside this sensitivity check. Full frozen two-item visual rubric.",
+  "inputs": {
+    "r1": "6fe9129f786f840d7e73226aad64d3a87a7f544be38dbb1410b98dfac3c50e37",
+    "r3": "584456c44146d02501fc70caafd5aeb83439bc5bea504a20164adf27b9ec8212"
+  },
+  "ballots_sha256": "3a72552a5154b029b74d97ca2e33ca488e1b9a5c1b688354d56caa74bf1ba8b4",
+  "unique_frame_pairs": 44,
+  "counts": {
+    "r1": {
+      "partial": 10,
+      "unrendered": 3,
+      "fail": 4,
+      "pass": 7,
+      "inconclusive": 1
+    },
+    "r3": {
+      "partial": 12,
+      "fail": 5,
+      "pass": 7,
+      "inconclusive": 1
+    }
+  },
+  "paired": {
+    "gain": [
+      "screen-rebuild-radial-smear-luma-levels-alpha-protect",
+      "grid-excitable-depthbarrier-stripes-thermal"
+    ],
+    "loss": [
+      "scene-light-ringlamp-toon-foliage-bounce",
+      "scene-light-ringlamp-lambert-screenshadow-rim"
+    ]
+  },
+  "agreement_with_primary_on_rendered_pass": {
+    "r1": [
+      22,
+      22
+    ],
+    "r3": [
+      24,
+      25
+    ]
+  },
+  "rows": {
+    "surf-m-knurled-brass-ripple-stock-anisotropic": {
+      "r1": {
+        "verdict": "partial",
+        "observation": "金属试片的黄色和偏亮区域可辨，表面主要为同方向短斜纹，缺少第二方向的交错菱格。",
+        "card": "S28"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "黄金色试片上有一条亮带和一组斜向细纹，但看不清第二组反向沟槽形成菱形交点。",
+        "card": "S14"
+      }
+    },
+    "surf-t-fishnet-flow-relief-etched": {
+      "r1": {
+        "verdict": "unrendered",
+        "observation": "未出图"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "蓝灰图案已有交错高低纹和压印质感，但绳交汇处的圆结与纹理域的平滑移动不够明确。",
+        "card": "S39"
+      }
+    },
+    "mesh-corrugated-weft-enamel-normalmap-rim": {
+      "r1": {
+        "verdict": "fail",
+        "observation": "有色几何只剩一条几乎侧立的细线，不能辨出搪瓷波纹板的表面或脱釉织纹。",
+        "card": "S02"
+      },
+      "r3": {
+        "verdict": "fail",
+        "observation": "纹理集中在几根稀薄的侧向线片上，无法辨别矩形板主体及其表面细节。",
+        "card": "S34"
+      }
+    },
+    "grid-excitable-periodic-cell_ports-contours": {
+      "r1": {
+        "verdict": "unrendered",
+        "observation": "未出图"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "按格排列的不规则圆轮廓仍可辨，但每个种子只有一圈空轮廓，缺少内外多级等值带。",
+        "card": "S32"
+      }
+    },
+    "screen-hud-crescent-radar-sector-singleton-halo-stroke": {
+      "r1": {
+        "verdict": "unrendered",
+        "observation": "未出图"
+      },
+      "r3": {
+        "verdict": "fail",
+        "observation": "两个时刻都是完整的细青色圆环，缺少内凹弯月和局部扫线。",
+        "card": "S03"
+      }
+    },
+    "scene-particles-bounce-hollow-sparkle-over": {
+      "r1": {
+        "verdict": "pass",
+        "observation": "大量空心小光环透出圆球和格纹背景，部分环在两帧间移动或变亮。",
+        "card": "S25"
+      },
+      "r3": {
+        "verdict": "pass",
+        "observation": "底图上有数排边缘明亮而中心透出底图的环形粒子，前后位置和亮度可见变化。",
+        "card": "S05"
+      }
+    },
+    "screen-rebuild-radial-smear-luma-levels-alpha-protect": {
+      "r1": {
+        "verdict": "partial",
+        "observation": "原场景和少量分档色块尚在，但拖影变成右下的大片黑痕，没有围绕中心形成清晰的彩色径向拖影。",
+        "card": "S42"
+      },
+      "r3": {
+        "verdict": "pass",
+        "observation": "格状底图和球体轮廓保留，中心周边形成向外的色块拉伸，紫红等颜色划分为几个清楚亮度档。",
+        "card": "S29"
+      }
+    },
+    "scene-light-ringlamp-toon-foliage-bounce": {
+      "r1": {
+        "verdict": "pass",
+        "observation": "场景和球面被分为不同亮度档位，周围有成片不规则树影，斑块里可见暖棕和偏绿的间接色。",
+        "card": "S17"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "原场景上出现亮暗变化，但球底是规则的多重同心轮廓，缺少树冠形状的斑驳遮挡。",
+        "card": "S20"
+      }
+    },
+    "scene-sky-aurora-cirrus-forward-light-ocean-line": {
+      "r1": {
+        "verdict": "partial",
+        "observation": "青色极光帘与下方水平面能分开，天空云层却呈厚重竖雾，水面上缺少可辨的极光反射。",
+        "card": "S23"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "青色极光帘与下方水平面能分开，天空云层却呈厚重竖雾，水面上缺少可辨的极光反射。",
+        "card": "S23"
+      }
+    },
+    "surf-m-knurled-brass-ball-wet-studio": {
+      "r1": {
+        "verdict": "partial",
+        "observation": "中性背景里的黄铜球有体积和局部光泽，球皮是宽的横纹，缺少交错滚花。",
+        "card": "S31"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "黄铜球体、亮斑和暗侧分明，但表面是几根宽纵槽，缺少两组交错的细密滚花。",
+        "card": "S36"
+      }
+    },
+    "surf-t-fishnet-chart-weather-orm": {
+      "r1": {
+        "verdict": "fail",
+        "observation": "画面只是亮绿底和孤立粉色点，斜向连续的鱼网绳、结点及交叉纹理没有出现。",
+        "card": "S33"
+      },
+      "r3": {
+        "verdict": "fail",
+        "observation": "大部分区域是均匀绿色，散点之间没有形成连续的斜绳网络和结点。",
+        "card": "S18"
+      }
+    },
+    "mesh-corrugated-triplanar-oxidized-macro-toon": {
+      "r1": {
+        "verdict": "fail",
+        "observation": "只画出一小条青色薄片，缺少波纹板的大面积表面、锈层和三档明暗。",
+        "card": "S30"
+      },
+      "r3": {
+        "verdict": "fail",
+        "observation": "画面中仅有扁平的绿线条，棕色氧化沉积和三档光照所依附的波纹矩形板缺失。",
+        "card": "S43"
+      }
+    },
+    "grid-excitable-depthbarrier-stripes-thermal": {
+      "r1": {
+        "verdict": "partial",
+        "observation": "弯曲的反应条带清晰，颜色只在深蓝和青色间变化，没有参考中的暖橙峰。",
+        "card": "S09"
+      },
+      "r3": {
+        "verdict": "pass",
+        "observation": "连续弯曲的热区以橙色为峰值，边缘过渡为青色，背景仍是冷暗色。",
+        "card": "S15"
+      }
+    },
+    "screen-hud-crescent-lcd-segments-orbital-badges-cast-shadow": {
+      "r1": {
+        "verdict": "fail",
+        "observation": "右边两个画面均为深蓝空底，看不到成环的六个弯月。",
+        "card": "S38"
+      },
+      "r3": {
+        "verdict": "fail",
+        "observation": "两帧仅有蓝黑背景渐变，六个弯月及其 LCD 条纹完全看不到。",
+        "card": "S26"
+      }
+    },
+    "scene-particles-bounce-diamond-heat-ramp-screen": {
+      "r1": {
+        "verdict": "pass",
+        "observation": "暖金色四棱小片覆盖底图，亮核与较深橙色的边沿可辨，两时刻落点有变化。",
+        "card": "S06"
+      },
+      "r3": {
+        "verdict": "pass",
+        "observation": "四棱形的闪片在暖黄、橙之间有可见层次，光核清楚，两个时刻的分布发生变化。",
+        "card": "S40"
+      }
+    },
+    "screen-rebuild-radial-smear-warm-crossprocess-near-depth": {
+      "r1": {
+        "verdict": "pass",
+        "observation": "底图被保留，球面与背景有向外辐射的柔化轨迹，暖高光和青暗部的位置与参考相符。",
+        "card": "S12"
+      },
+      "r3": {
+        "verdict": "pass",
+        "observation": "色块保持原来的空间结构，前景高光暖橙、周边偏青，向画面外侧拉伸的拖影与参考接近。",
+        "card": "S35"
+      }
+    },
+    "scene-light-ringlamp-roughdiffuse-blinds-hemi": {
+      "r1": {
+        "verdict": "partial",
+        "observation": "球体受暖光、背景偏冷，下方能见到较柔的亮条；跨过球面和背景的一组连续百叶明暗带仍不清楚。",
+        "card": "S37"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "底图和球体的冷暖光照仍可见，暗部大面积连续，缺少参考中横过球体的一组软百叶亮暗带。",
+        "card": "S24"
+      }
+    },
+    "scene-sky-day-cirrus-silver-lining-city": {
+      "r1": {
+        "verdict": "partial",
+        "observation": "下方城市剪影有高低变化，天色和云可辨；云更像垂直雾团，太阳盘和斜卷云银边不清楚。",
+        "card": "S21"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "下方城市剪影有高低变化，天色和云可辨；云更像垂直雾团，太阳盘和斜卷云银边不清楚。",
+        "card": "S21"
+      }
+    },
+    "surf-m-knurled-brass-roller-dust-rim": {
+      "r1": {
+        "verdict": "partial",
+        "observation": "截平的直立黄铜柱和亮外边都有，但表面以宽竖条代替了细滚花，看不到凹纹积尘。",
+        "card": "S13"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "黄铜柱的外形、暖色细粒和边缘亮带清晰，中央纹理主要是横斜短段，凹处积尘与金属滚花没有清楚分开。",
+        "card": "S19"
+      }
+    },
+    "surf-t-fishnet-polar-inlay-albedo": {
+      "r1": {
+        "verdict": "partial",
+        "observation": "饰片及其中心、外围闭合嵌线都可辨，内部近似密集同心短环，没有目标的大孔网绳和绳结。",
+        "card": "S41"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "双色圆形饰片和中心孔都存在，但片内纹理挤成细颗粒，参考中绕中心编织的绳结网不可辨。",
+        "card": "S22"
+      }
+    },
+    "mesh-corrugated-mirror-printed-height-wrap": {
+      "r1": {
+        "verdict": "pass",
+        "observation": "矩形板的边缘可见起伏，印色随板变形，红绿纹理单元交替重复，波面有连续的亮暗包裹。",
+        "card": "S11"
+      },
+      "r3": {
+        "verdict": "pass",
+        "observation": "矩形板的边缘可见起伏，印色随板变形，红绿纹理单元交替重复，波面有连续的亮暗包裹。",
+        "card": "S11"
+      }
+    },
+    "grid-excitable-depthbarrier-dual_drop-dye": {
+      "r1": {
+        "verdict": "inconclusive",
+        "observation": "格纹等底图细节很清楚，但两个画面的主要轮廓都是原有的大圆，不足以确定是否分别施加了两个椭圆吸收区。",
+        "card": "S08"
+      },
+      "r3": {
+        "verdict": "inconclusive",
+        "observation": "底图的格子和大圆仍在，色彩整体被压暗；两帧中无法把两个独立的椭圆吸收区与底图原有明暗可靠分开。",
+        "card": "S01"
+      }
+    },
+    "scene-particles-bounce-mote-local-tint-soft-depth": {
+      "r1": {
+        "verdict": "pass",
+        "observation": "多排柔边光点浮在场景上，中心偏白偏暖，暗处和背后的格子颜色仍影响可见光晕。",
+        "card": "S16"
+      },
+      "r3": {
+        "verdict": "pass",
+        "observation": "底图上分布有柔和衰减的圆点，中心较暖亮，外侧随所在区域变为绿、紫或暗色。",
+        "card": "S07"
+      }
+    },
+    "scene-light-ringlamp-lambert-screenshadow-rim": {
+      "r1": {
+        "verdict": "pass",
+        "observation": "球面出现一侧暖亮另一侧压暗的有向光照，球底有暗接触带，外圈是连续的浅冷色补光。",
+        "card": "S10"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "有较强的球面明暗和黑色投影，但黑色轮廓吞没了右边，参考图的冷色外缘补光缺失。",
+        "card": "S27"
+      }
+    },
+    "scene-sky-moon-cirrus-through-cloud-ridge": {
+      "r1": {
+        "verdict": "partial",
+        "observation": "弦月、星点和两层远山可见，云雾均匀铺满天空，没有参考中斜长且细密的卷云纹。",
+        "card": "S44"
+      },
+      "r3": {
+        "verdict": "partial",
+        "observation": "弦月和两层山形能辨认；云体大面积团成厚灰絮，细长掠过弦月的卷云没有出来。",
+        "card": "S04"
+      }
+    }
+  }
+}

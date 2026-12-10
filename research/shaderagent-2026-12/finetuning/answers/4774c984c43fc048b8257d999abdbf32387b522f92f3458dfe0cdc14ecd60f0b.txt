@@ -1,0 +1,10 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt){
+    vec2 size=vec2(textureSize(history,0));
+    vec2 uv=(vec2(cell)+0.5)/size;
+    vec4 state=textureLod(history,uv,0.);
+    float angle=state.r, velocity=state.g;
+    float acceleration=2.4*gesture.x-3.7*sin(angle)-0.6*velocity;
+    velocity+=acceleration*dt;
+    angle+=velocity*dt;
+    return vec4(angle,velocity,0.,1.);
+}

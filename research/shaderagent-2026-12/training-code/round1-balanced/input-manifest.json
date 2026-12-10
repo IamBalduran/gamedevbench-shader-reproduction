@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+  "rows": 10240,
+  "split": "train",
+  "train_npz_sha256": "01a746b96140098c71e18830599dc57e3018ecf5033ee9250e83c30d1b55729d",
+  "train_ids_sha256": "3019e0e2ff32c848d951d909891b64031221a77ccc21553b069342fbf45d660d",
+  "train_npz_bytes": 14556747,
+  "source_sha256": {
+    "train.jsonl": "129fb7ce394681b8aeb8d7ccb8b00c6bbb4b40ac07956a67c6312009fc65f622",
+    "validation.jsonl": "f95b31cf2f862b4151ddfffea02565f17a542907a71947e4cbde096f008e6a45",
+    "smoke9.prompts.jsonl": "2cfd0604a6bd14fea6151b15002ce1a5b8968980c5927ee357bd7f129871e79b"
+  },
+  "tokenizer_sha256": {
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4"
+  },
+  "transformers_version": "5.26.0",
+  "tokenizers_version": "0.23.3",
+  "input_tokens": 12745292,
+  "supervised_tokens": 9108871,
+  "ignore_index": -100,
+  "eos_token_id": 151645,
+  "pad_token_id": 151643,
+  "truncations": 0,
+  "supplied_manifest_masked_rows": 48,
+  "supplied_manifest_masked_tokens": 1072,
+  "lengths": {
+    "minimum": 329,
+    "p50": 1157,
+    "p95": 1859,
+    "p99": 2090,
+    "maximum": 7634,
+    "over_4096": 15,
+    "over_8192": 0
+  },
+  "holdout_overlaps": {
+    "smoke9": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "validation180": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    }
+  },
+  "split_policy": "9 families withheld; smoke9 is an exact prompt subset of validation180. Shared short GLSL helpers are possible.",
+  "source_domains": {
+    "lighting": 1239,
+    "mesh": 808,
+    "post": 1018,
+    "material": 1966,
+    "texture": 1627,
+    "ui": 997,
+    "vfx": 1176,
+    "environment": 1259,
+    "transition": 150
+  },
+  "task_kinds": {
+    "complete_fragment": 8791,
+    "vertex_fragment_pair": 808,
+    "repair": 155,
+    "implementation": 376,
+    "multipass_graph": 110
+  },
+  "source_rights": {
+    "project_authored": 9709,
+    "permissive_annotated": 248,
+    "legacy_project_review": 235,
+    "noncommercial_research": 46,
+    "source_notice_conflict": 2
+  },
+  "recorded_ai_marks": {
+    "None": 9906,
+    "no_explicit_restriction_identified_in_snapshot": 296,
+    "no_restriction_found": 38
+  },
+  "scope": "Private project research per source ledger. Includes noncommercial and ambiguous-license items; no public or commercial redistribution grant inferred.",
+  "loss_policy": "Native chat template; supervise final assistant tokens and EOS only. Supplied scene.json content is masked. No truncation or padding."
+}

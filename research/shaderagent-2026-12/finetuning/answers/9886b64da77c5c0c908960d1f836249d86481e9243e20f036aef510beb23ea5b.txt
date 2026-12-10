@@ -1,0 +1,193 @@
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+
+out vec4 fragColor;
+
+float hash12(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+float noise2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 w = f * f * (3.0 - 2.0 * f);
+    return mix(
+        mix(hash12(i), hash12(i + vec2(1.0, 0.0)), w.x),
+        mix(hash12(i + vec2(0.0, 1.0)),
+            hash12(i + vec2(1.0, 1.0)), w.x),
+        w.y
+    );
+}
+
+float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 5; ++i) {
+        v += a * noise2(p);
+        p = p * 2.03 + vec2(17.1, 9.2);
+        a *= 0.5;
+    }
+    return v;
+}
+
+vec3 skyColor(float y) {
+    vec3 horizon = vec3(0.048, 0.065, 0.110);
+    vec3 zenith = vec3(0.004, 0.009, 0.029);
+    vec3 col = mix(horizon, zenith, smoothstep(0.08, 0.98, y));
+    col += vec3(0.018, 0.010, 0.021)
+         * exp(-pow((y - 0.25) / 0.19, 2.0));
+    return col;
+}
+
+// Stretched, warped two-dimensional density layer.
+float cloudDensity(vec2 p) {
+    float heightMask = smoothstep(0.22, 0.46, p.y);
+    p -= vec2(0.008, 0.0025) * u_time;
+
+    vec2 along = normalize(vec2(1.0, 0.31));
+    vec2 across = vec2(-along.y, along.x);
+    vec2 q = vec2(dot(p, along), dot(p, across));
+
+    float warp = fbm(q * vec2(1.4, 3.0) + vec2(8.2, 3.1));
+    float envelope = fbm(q * vec2(2.1, 4.2) + vec2(31.7, 12.4));
+    q.y += 0.11 * (warp - 0.5)
+         + 0.018 * sin(q.x * 6.0 + envelope * 5.0);
+    q.x += 0.13 * (envelope - 0.5);
+
+    // Much higher frequency across the wind than along it.
+    float strands = fbm(q * vec2(3.1, 70.0));
+    float fine = noise2(q * vec2(9.0, 155.0));
+    float body = smoothstep(0.37, 0.72, strands + 0.10 * fine);
+    float patches = smoothstep(0.27, 0.65, envelope);
+    return clamp(body * patches * heightMask * 1.6, 0.0, 1.0);
+}
+
+vec3 stars(vec2 p, float pixel) {
+    const float grid = 68.0;
+    vec2 cell = floor(p * grid);
+    vec3 light = vec3(0.0);
+
+    for (int y = -1; y <= 1; ++y) {
+        for (int x = -1; x <= 1; ++x) {
+            vec2 id = cell + vec2(float(x), float(y));
+            float seed = hash12(id + vec2(91.3, 12.7));
+            float enabled = step(0.982, seed);
+            vec2 jitter = vec2(hash12(id + 3.7), hash12(id + 19.2));
+            vec2 center = (id + jitter) / grid;
+            float d = length(p - center);
+            float size = mix(0.00055, 0.00115, hash12(id + 43.1));
+            float radius = max(size, pixel * 0.55);
+            float core = 1.0 - smoothstep(radius * 0.2, radius + pixel, d);
+            float halo = exp(-d * d / (radius * radius * 8.0)) * 0.08;
+            float twinkle = 0.82 + 0.18 * sin(
+                u_time * mix(0.8, 2.0, hash12(id + 7.1))
+                + seed * 400.0
+            );
+            vec3 tint = mix(vec3(0.60, 0.75, 1.0),
+                            vec3(1.0, 0.88, 0.70),
+                            hash12(id + 51.0));
+            light += enabled * tint * (core + halo) * twinkle * 0.8;
+        }
+    }
+    return light * smoothstep(0.22, 0.55, p.y);
+}
+
+float ridge(float x, float seed) {
+    float h = 0.50 * noise2(vec2(x * 2.4, seed));
+    h += 0.27 * noise2(vec2(x * 5.1, seed + 7.0));
+    h += 0.15 * noise2(vec2(x * 11.0, seed + 13.0));
+    h += 0.08 * noise2(vec2(x * 23.0, seed + 29.0));
+    return h;
+}
+
+vec3 linearToSRGB(vec3 c) {
+    c = max(c, vec3(0.0));
+    return mix(12.92 * c,
+               1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+               step(vec3(0.0031308), c));
+}
+
+void main() {
+    vec2 resolution = max(u_resolution, vec2(1.0));
+    float pixel = 1.0 / resolution.y;
+    float aspect = resolution.x / resolution.y;
+
+    // Height-normalized coordinates preserve circular shapes.
+    vec2 p = (gl_FragCoord.xy - vec2(0.5 * resolution.x, 0.0))
+           / resolution.y;
+    float camera = 0.065 * sin(u_time * 0.045);
+    vec2 skyP = p + vec2(camera * 0.08, 0.0);
+
+    // Background: night sky, stars, then crescent moon.
+    vec3 col = skyColor(p.y);
+    col += stars(skyP, pixel);
+
+    vec2 moonCenter = vec2(aspect * 0.26, 0.77);
+    vec2 moonP = skyP - moonCenter;
+    float moonRadius = 0.048;
+    float moonDisk = 1.0 - smoothstep(
+        moonRadius - pixel, moonRadius + pixel, length(moonP)
+    );
+    float occluder = 1.0 - smoothstep(
+        moonRadius - pixel, moonRadius + pixel,
+        length(moonP - vec2(0.021, 0.009))
+    );
+    float crescent = moonDisk * (1.0 - occluder);
+    float glow = exp(-length(moonP) * 24.0);
+    col += vec3(0.018, 0.025, 0.040) * glow;
+    col = mix(col, vec3(0.82, 0.86, 0.78), crescent);
+
+    // Clouds composite over both stars and moon.
+    vec2 cloudP = p + vec2(camera * 0.24, 0.0);
+    float density = cloudDensity(cloudP);
+    vec2 sunDirection = normalize(vec2(-0.85, 0.53));
+    const float lightStep = 0.065;
+    float opticalDepth = 0.0;
+
+    // Exactly three density samples toward the directional sun.
+    for (int i = 0; i < 3; ++i) {
+        float distanceToSample = (float(i) + 0.5) * lightStep;
+        opticalDepth += cloudDensity(
+            cloudP + sunDirection * distanceToSample
+        ) * lightStep;
+    }
+    float directLight = exp(-12.0 * opticalDepth);
+    vec3 ambient = skyColor(p.y) * 0.60 + vec3(0.012, 0.020, 0.034);
+    vec3 cloudColor = ambient
+                   + vec3(0.085, 0.105, 0.145) * directLight;
+    float cloudAlpha = 1.0 - exp(-2.5 * density);
+    col = mix(col, cloudColor, cloudAlpha);
+
+    // Foreground: two independently parallaxed mountain silhouettes.
+    float farX = p.x + camera * 0.50;
+    float nearX = p.x + camera;
+    float farHeight = 0.12 + 0.25 * ridge(farX + 12.0, 8.0);
+    float nearHeight = 0.025 + 0.24 * ridge(nearX - 7.0, 31.0);
+
+    float farAA = max(pixel, fwidth(p.y - farHeight));
+    float nearAA = max(pixel, fwidth(p.y - nearHeight));
+    float farMask = 1.0 - smoothstep(
+        -farAA, farAA, p.y - farHeight
+    );
+    float nearMask = 1.0 - smoothstep(
+        -nearAA, nearAA, p.y - nearHeight
+    );
+
+    vec3 farColor = mix(vec3(0.008, 0.014, 0.027),
+                        skyColor(farHeight), 0.57);
+    vec3 nearColor = vec3(0.0025, 0.0050, 0.0100);
+    col = mix(col, farColor, farMask);
+    col = mix(col, nearColor, nearMask);
+
+    fragColor = vec4(clamp(linearToSRGB(col), 0.0, 1.0), 1.0);
+}

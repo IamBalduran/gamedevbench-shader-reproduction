@@ -1,0 +1,12 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt){
+    vec2 size=vec2(textureSize(history,0));
+    vec2 uv=(vec2(cell)+0.5)/size;
+    vec4 last=textureLod(history,uv,0.0);
+    float angle=last.r;
+    float key=last.g;
+    if(gesture.z>0.5&&gesture.z>last.z){
+        if(gesture.x<0.0) angle=(mod(angle-0.125+1.0,1.0));
+        else angle=mod(angle+0.125,1.0);
+    }
+    return vec4(angle,key,0.0,1.0);
+}

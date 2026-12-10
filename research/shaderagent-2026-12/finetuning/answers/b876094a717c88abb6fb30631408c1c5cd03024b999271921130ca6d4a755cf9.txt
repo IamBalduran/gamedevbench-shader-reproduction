@@ -1,0 +1,10 @@
+vec4 updateCell(ivec2 cell, sampler2D history, vec4 gesture, float dt) {
+    vec2 uv = (vec2(cell) + 0.5) / vec2(textureSize(history, 0));
+    vec4 prev = textureLod(history, uv, 0.0);
+    float T = prev.r;
+    float G = prev.g;
+    T += dt * (gesture.x - 0.4);
+    T = clamp(T, 0.0, 1.0);
+    G = T > 0.67 ? 1.0 : T < 0.31 ? 0.0 : G;
+    return vec4(T, G, G - prev.g, 1.0);
+}

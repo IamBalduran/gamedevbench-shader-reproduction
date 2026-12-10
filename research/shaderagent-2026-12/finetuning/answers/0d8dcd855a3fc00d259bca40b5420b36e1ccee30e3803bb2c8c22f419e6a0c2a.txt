@@ -1,0 +1,68 @@
+ ```glsl
+// @@ init.frag
+#version 300 es
+precision mediump float;
+
+uniform vec2 u_resolution;
+uniform vec4 u_color;
+uniform float u_time;
+uniform sampler2D u_buffer;
+
+out vec4 fragColor;
+
+void main() {
+    vec2 uv = gl_FragCoord.xy / u_resolution;
+    vec2 seed = vec2(uv.x * 10.0 + u_time, uv.y * 10.0 + u_time);
+    float noise = fract(sin(dot(seed, vec2(12.9898, 78.233))) * 43758.5453);
+    fragColor = vec4(noise, noise, noise, 1.0);
+}
+```
+
+```glsl
+// @@ step.frag
+#version 300 es
+precision mediump float;
+
+uniform vec2 u_resolution;
+uniform vec4 u_color;
+uniform float u_time;
+uniform sampler2D u_buffer;
+
+out vec4 fragColor;
+
+void main() {
+    vec2 uv = gl_FragCoord.xy / u_resolution;
+    vec2 offset = vec2(1.0 / u_resolution.x, 1.0 / u_resolution.y);
+    vec4 sum = vec4(0.0);
+    sum += texture(u_buffer, uv + offset * vec2(-1.0, -1.0));
+    sum += texture(u_buffer, uv + offset * vec2(0.0, -1.0));
+    sum += texture(u_buffer, uv + offset * vec2(1.0, -1.0));
+    sum += texture(u_buffer, uv + offset * vec2(-1.0, 0.0));
+    sum += texture(u_buffer, uv + offset * vec2(1.0, 0.0));
+    sum += texture(u_buffer, uv + offset * vec2(-1.0, 1.0));
+    sum += texture(u_buffer, uv + offset * vec2(0.0, 1.0));
+    sum += texture(u_buffer, uv + offset * vec2(1.0, 1.0));
+    fragColor = sum / 8.0;
+}
+```
+
+```glsl
+// @@ display.frag
+#version 300 es
+precision mediump float;
+
+uniform vec2 u_resolution;
+uniform vec4 u_color;
+uniform float u_time;
+uniform sampler2D u_buffer;
+
+out vec4 fragColor;
+
+void main() {
+    vec2 uv = gl_FragCoord.xy / u_resolution;
+    vec4 state = texture(u_buffer, uv);
+    float value = state.r;
+    vec3 color = vec3(value, value, value);
+    fragColor = vec4(color, 1.0);
+}
+```

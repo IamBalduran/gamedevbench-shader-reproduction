@@ -1,0 +1,73 @@
+#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_resolution;
+uniform vec4 u_input;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x+q.y)*q.z);
+}
+
+float noise2(vec2 p) {
+    vec2 i=floor(p), f=fract(p), t=f*f*(3.0-2.0*f);
+    return mix(mix(hash21(i),hash21(i+vec2(1,0)),t.x),
+               mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),t.x),t.y);
+}
+
+mat2 turn(float a) {
+    float c=cos(a),s=sin(a);
+    return mat2(c,s,-s,c);
+}
+
+float fbm4(vec2 p) {
+    float v=0.0;
+    float amplitude=.54;
+    mat2 r=turn(.61);
+    for (int i=0;i<4;i++) {
+        v+=amplitude*noise2(p);
+        p=r*p*2.03+vec2(13.4,8.1);
+        amplitude*=.46;
+    }
+    return v;
+}
+
+float band(float d,float width) {
+    float a=max(fwidth(d)*.7,.001);
+    return 1.-smoothstep(max(0.,width-a),width+a,abs(d));
+}
+
+float pattern(vec2 p) {
+vec2 d=p-vec2(.5,.45);float r=length(d);
+float phase=17.*r+atan(d.y,d.x)/6.283185+.8*noise2(p*4.);
+float ring=band(r-.39,.0085);
+float cut=smoothstep(.03,.10,abs(cos(phase)));
+return max(ring*.69,cut);
+}
+
+void main() {
+    vec2 v=gl_FragCoord.xy/u_resolution;
+    vec2 p=mix(vec2(0.,1.),vec2(1.,0.),v);
+    float area=1.;
+    
+    vec2 q=p-vec2(.22,.15);
+    float hw=.22;
+    float hh=.15;
+    if (abs(q.x)<=hw+.5&&abs(q.y)<=hh+.5) {
+        float dx=p.x-2.*u_input.x;
+        float w=clamp(.99*hw/max(fwidth(p.x)),.001,.35);
+        p.x=mix(p.x,clamp(u_input.x+.5,0.,1.),smoothstep(-w,w,dx));
+        area=1.-smoothstep(.02,.075,abs(dx));
+    }
+    
+    float h=smoothstep(.04,.96,pattern(p));
+    h=clamp(h,0.,1.);
+    
+    vec3 low=mix(vec3(.025,.045,.09),vec3(.09,.22,.28),v.x);
+    vec3 high=mix(vec3(.78,.72,.52),vec3(.19,.41,.73),v.x);
+    vec3 c=mix(low,high,h);
+    fragColor=vec4(c,1.);
+}

@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-10",
+  "device": "CPU",
+  "checks": [
+    {
+      "version": "round1-balanced",
+      "rows": 10240,
+      "supervised_tokens": 9108871,
+      "updates": 320,
+      "row_ids_sha256": "3019e0e2ff32c848d951d909891b64031221a77ccc21553b069342fbf45d660d",
+      "all_original_array_fingerprints_matched": true
+    },
+    {
+      "version": "round2-pilot",
+      "rows": 1600,
+      "supervised_tokens": 1143556,
+      "updates": 50,
+      "row_ids_sha256": "739f4ad654d1912d43b89d8af2e7b692567ac016444767977f6c681959b77533",
+      "all_original_array_fingerprints_matched": true
+    },
+    {
+      "version": "round2-remix",
+      "rows": 1600,
+      "supervised_tokens": 1143556,
+      "updates": 50,
+      "row_ids_sha256": "87f745f1aa3e3533f43a0dbf39ece38f64e15c96d72fbb6318e6c5f4c2baf2e6",
+      "all_original_array_fingerprints_matched": true
+    },
+    {
+      "version": "round3-spec",
+      "rows": 512,
+      "supervised_tokens": 443881,
+      "updates": 16,
+      "row_ids_sha256": "6f61492297f088945bda03ef3a26c5ca6666687462c8fcfb6d40aed9f012aaba",
+      "all_original_array_fingerprints_matched": true
+    }
+  ],
+  "round1_tiny_model_selftest": {
+    "test": "CPU only, randomly initialized one-layer 32-dimensional Qwen2; no official weights",
+    "rows": 9,
+    "input_tokens": 83,
+    "updates": 3,
+    "loss_check": {
+      "full": 3.4271411895751953,
+      "supervised_only": 3.4271408716837564,
+      "supervised_tokens": 6
+    },
+    "bit_exact_resumed_weights": true,
+    "bit_exact_resumed_metrics": true,
+    "changed_adapter": true,
+    "unchanged_base": true,
+    "long_row_checkpointing": true,
+    "adapter_sha256": "49104877cf20f2cf65c739924beec550f18f203a476658bf8eb709d972e74a07"
+  },
+  "full_7B_training_rerun": false
+}

@@ -1,0 +1,103 @@
+#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_resolution;
+uniform vec4 u_input;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+
+float hash21(vec2 p) {
+    vec3 s = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    s += dot(s, s.yzx + 33.33);
+    return fract((s.x + s.y) * s.z);
+}
+
+float noise2(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    vec2 w = f*f*(3.0-2.0*f);
+    return mix(mix(hash21(i),hash21(i+vec2(1,0)),w.x),
+               mix(hash21(i+vec2(0,1)),hash21(i+1.0),w.x),w.y);
+}
+
+float noiseStack(vec2 p) {
+    float v=0.0, a=0.52;
+    mat2 turn=mat2(0.8,0.6,-0.6,0.8);
+    for(int i=0;i<4;i++){v+=a*noise2(p);p=turn*p*2.03+vec2(7.1,4.3);a*=0.48;}
+    return v;
+}
+
+float band(float d,float width) {
+    float a=max(fwidth(d)*.7,.001);
+    return 1.-smoothstep(max(0.,width-a),width+a,abs(d));
+}
+
+vec3 rgb2hsv(vec3 c) {
+    vec4 K=vec4(1.,2.4,1.7,6.);
+    vec3 p=c.rgb*K;
+    vec3 q=ceil(p)-p;
+    vec3 r=fract(p);
+    return mix(K.rrr,mix(mix(K.ggg,K.bbb,q.y),K.aaa,smoothstep(0.,.37,r)),smoothstep(0.,.37,q.x));
+}
+
+vec3 hsv2rgb(vec3 c) {
+    vec3 v=mix(vec3(1.,0.,0.),vec3(0.,1.,0.),c.y);
+    return v*c.z*(3.-2.*c.z);
+}
+
+float segDist(vec2 p,vec2 a,vec2 b) {
+    vec2 v=b-a;
+    return length(p-a-v*clamp(dot(p-a,v)/max(dot(v,v),1.e-6),0.,1.));
+}
+
+float energyField(vec2 q) {
+float a=-1.8+.98*sin(.8*u_time);
+float b=-.8+.88*sin(1.2*u_time);
+float c=.45+.53*sin(1.6*u_time);
+vec2 p=q+vec2(.12*a,.06*b);
+float d=segDist(p,vec2(-.35*c,-.06*b),vec2(.35*c,.06*b));
+return min(d,.18*abs(p.x)+.16*abs(p.y));
+}
+
+float segDist(vec2 p,vec2 a,vec2 b) {
+    vec2 v=b-a;
+    return length(p-a-v*clamp(dot(p-a,v)/max(dot(v,v),1.e-6),0.,1.));
+}
+
+float field(vec2 q) {
+float drop=energyField(q);
+float w=clamp(.5+.5*sin(u_time*2.),0.,1.);
+float rim=1.-smoothstep(.02,.13,drop);
+return min(drop,.64*rim*(1.-.64*w));
+}
+
+void main() {
+    vec2 v=(2.*gl_FragCoord.xy-u_resolution)/max(u_resolution.y,1.);
+    float area=1.;
+    
+    float rr=length(v);
+    float cut=1.-smoothstep(.42,1.,rr);
+    vec2 q=v*vec2(1.,.86)*.55*cut+vec2(.22,.13)*(1.-cut);
+    float h=field(q);
+    float a=1.-smoothstep(-.008,.01,h);
+    float b=1.-smoothstep(.01,.02,h);
+    float aa=1.-6.*abs(dFdx(h))*u_resolution.x;
+    float bb=1.-6.*abs(dFdy(h))*u_resolution.y;
+    float edge=1.-smoothstep(.015,.095,clamp(min(aa,bb),0.,1.));
+    float ink=.22+.53*a+.22*b;
+    ink=clamp(ink,0.,1.);
+    
+    vec2 g=vec2(dFdx(field(q+.07*vec2(1.,0.))),dFdy(field(q+.07*vec2(0.,1.))))*.95;
+    float dir=atan(g.y,g.x);
+    vec3 n=normalize(vec3(-.65*g,1.));
+    float light=clamp(dot(n,normalize(vec3(-.6,.45,.5))),0.,1.);
+    vec3 pigment=mix(pow(vec3(0.05,0.52,0.78),vec3(2.2)),pow(vec3(0.83,0.92,0.97),vec3(2.2)),smoothstep(.33,.63,ink));
+    vec3 glow=pow(vec3(1.,.68,.33),vec3(2.2));
+    vec3 c=pow(max(pigment*light+.35*ink,vec3(0.)),vec3(1./2.2));
+    c=mix(c,glow,band(dir,.18)*smoothstep(.0,.12,ink));
+    c=.25+.73*c;
+    c=clamp(c,0.,1.);
+    
+    float aa=clamp(.55*area*(1.-(.74*edge+.24*a+.17*b)),0.,1.);
+    fragColor=vec4(mix(vec3(.19,.205,.22),pow(c,vec3(1./2.2)),aa),1.);
+}

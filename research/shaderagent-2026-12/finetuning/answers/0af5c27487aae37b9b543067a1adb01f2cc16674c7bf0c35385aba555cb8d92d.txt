@@ -1,0 +1,151 @@
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+uniform vec2 u_resolution;
+uniform float u_time;
+
+out vec4 fragColor;
+
+// Screen-space convention: +X right, +Y up, +Z toward the viewer.
+// Linear depth [0,1] maps to screen-space Z [0,-2].
+const float DEPTH_SCALE = 2.0;
+
+vec3 srgbToLinear(vec3 c)
+{
+    c = clamp(c, 0.0, 1.0);
+    return mix(
+        pow((c + 0.055) / 1.055, vec3(2.4)),
+        c / 12.92,
+        lessThanEqual(c, vec3(0.04045))
+    );
+}
+
+vec3 linearToSrgb(vec3 c)
+{
+    c = max(c, vec3(0.0));
+    return mix(
+        1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+        12.92 * c,
+        lessThanEqual(c, vec3(0.0031308))
+    );
+}
+
+vec3 safeNormalize(vec3 v)
+{
+    float lengthSquared = dot(v, v);
+    return lengthSquared > 1e-10
+        ? v * inversesqrt(lengthSquared)
+        : vec3(0.0, 0.0, 1.0);
+}
+
+float contactVisibility(
+    vec3 position,
+    vec3 lightPosition,
+    vec2 screenExtent
+)
+{
+    vec3 toLight = lightPosition - position;
+    float lightDistance = length(toLight);
+    vec3 direction = toLight / max(lightDistance, 1e-6);
+
+    // Short-range, screen-visible contact shadows only.
+    float traceLength = min(0.42, lightDistance * 0.95);
+    float pixelSize = 2.0 / max(u_resolution.y, 1.0);
+    float bias = max(0.004, pixelSize * 1.5);
+    float thickness = max(0.065, bias * 4.0);
+    float occlusion = 0.0;
+
+    for (int i = 0; i < 6; ++i)
+    {
+        float fraction = (float(i) + 1.0) / 6.0;
+        vec3 rayPosition =
+            position + direction * (traceLength * fraction);
+        vec2 sampleUV = rayPosition.xy / screenExtent + 0.5;
+        float rayDepth = -rayPosition.z / DEPTH_SCALE;
+
+        // Do not let repeat sampling create off-screen occluders.
+        bool valid =
+            all(greaterThanEqual(sampleUV, vec2(0.0))) &&
+            all(lessThanEqual(sampleUV, vec2(1.0))) &&
+            rayDepth >= 0.0 && rayDepth <= 1.0;
+
+        float visibleDepth =
+            clamp(texture(u_depth, clamp(sampleUV, 0.0, 1.0)).r,
+                  0.0, 1.0);
+
+        // Positive separation means the visible surface is in front
+        // of this point on the shadow ray.
+        float separation =
+            (rayDepth - visibleDepth) * DEPTH_SCALE;
+        float hit =
+            smoothstep(bias, bias * 2.0, separation) *
+            (1.0 - smoothstep(thickness, thickness * 2.0, separation));
+
+        float distanceFade = 1.0 - 0.65 * fraction;
+        occlusion = max(
+            occlusion,
+            valid ? hit * distanceFade : 0.0
+        );
+    }
+
+    return 1.0 - 0.85 * occlusion;
+}
+
+void main()
+{
+    vec2 resolution = max(u_resolution, vec2(1.0));
+    vec2 uv = gl_FragCoord.xy / resolution;
+    vec2 screenExtent = vec2(2.0 * resolution.x / resolution.y, 2.0);
+
+    vec4 baseSample = texture(u_color, uv);
+    vec3 albedo = srgbToLinear(baseSample.rgb);
+    float depth = clamp(texture(u_depth, uv).r, 0.0, 1.0);
+
+    // Frontal tangent frame coincides with the screen-space axes.
+    vec3 normal = safeNormalize(texture(u_normal, uv).rgb * 2.0 - 1.0);
+    vec3 position = vec3(
+        (uv - 0.5) * screenExtent,
+        -depth * DEPTH_SCALE
+    );
+
+    // Ring lies parallel to the image plane. Its nearest circumference
+    // point is obtained by radial projection onto that plane.
+    vec3 ringCenter = vec3(-0.35, 0.45, 0.65);
+    float ringRadius = 0.72;
+    vec2 radial = position.xy - ringCenter.xy;
+    float radialLengthSquared = dot(radial, radial);
+    vec2 ringDirection = radialLengthSquared > 1e-10
+        ? radial * inversesqrt(radialLengthSquared)
+        : vec2(1.0, 0.0);
+
+    vec3 lightPosition =
+        ringCenter + vec3(ringDirection * ringRadius, 0.0);
+    vec3 toLight = lightPosition - position;
+    vec3 lightDirection = safeNormalize(toLight);
+
+    float cosine = max(dot(normal, lightDirection), 0.0);
+    float attenuation = 1.0 / (1.0 + 0.35 * dot(toLight, toLight));
+    float visibility = contactVisibility(position, lightPosition, screenExtent);
+
+    const float INV_PI = 0.31830988618;
+    vec3 direct = albedo * INV_PI * vec3(9.0, 8.1, 7.2)
+                * cosine * attenuation * visibility;
+
+    vec3 viewDirection = vec3(0.0, 0.0, 1.0);
+    float rim = 1.0 - clamp(dot(normal, viewDirection), 0.0, 1.0);
+    rim *= rim;
+
+    vec3 ambient = albedo * vec3(0.045, 0.055, 0.075);
+    vec3 rimFill = albedo * vec3(0.14, 0.30, 0.60) * rim;
+
+    vec3 linearColor = max(direct + ambient + rimFill, vec3(0.0));
+    vec3 compressed = linearColor / (vec3(1.0) + linearColor);
+
+    // Straight alpha; output target must not apply another sRGB encoding.
+    fragColor = vec4(linearToSrgb(compressed), baseSample.a);
+}

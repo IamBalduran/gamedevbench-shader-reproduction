@@ -1,0 +1,180 @@
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+uniform vec2 u_resolution;
+uniform float u_time;
+
+out vec4 fragColor;
+
+vec3 srgbToLinear(vec3 c)
+{
+    c = clamp(c, 0.0, 1.0);
+    return mix(c / 12.92,
+               pow((c + 0.055) / 1.055, vec3(2.4)),
+               step(vec3(0.04045), c));
+}
+
+vec3 linearToSrgb(vec3 c)
+{
+    c = max(c, vec3(0.0));
+    return mix(12.92 * c,
+               1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+               step(vec3(0.0031308), c));
+}
+
+vec3 safeNormalize(vec3 v)
+{
+    return v * inversesqrt(max(dot(v, v), 1e-8));
+}
+
+float hash21(vec2 p)
+{
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+float noise2(vec2 p)
+{
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 s = f * f * (3.0 - 2.0 * f);
+
+    return mix(
+        mix(hash21(i), hash21(i + vec2(1.0, 0.0)), s.x),
+        mix(hash21(i + vec2(0.0, 1.0)),
+            hash21(i + vec2(1.0, 1.0)), s.x),
+        s.y
+    );
+}
+
+float softThreshold(float value, float threshold)
+{
+    float width = max(fwidth(value), 0.002);
+    return smoothstep(threshold - width, threshold + width, value);
+}
+
+float diffuseBands(float ndotl)
+{
+    // Three plateaus; screen derivatives soften only the transitions.
+    float middle = softThreshold(ndotl, 0.30);
+    float bright = softThreshold(ndotl, 0.70);
+    return 0.12 + 0.40 * middle + 0.48 * bright;
+}
+
+float canopyVisibility(vec3 p, vec3 lightDirection)
+{
+    // Project toward a virtual canopy plane. Depth and light direction
+    // both move the sampling position, rather than sliding a UV overlay.
+    const float canopyZ = 2.4;
+    float travel = max(canopyZ - p.z, 0.0)
+                 / max(lightDirection.z, 0.18);
+    vec2 projected = p.xy + lightDirection.xy * travel;
+    vec2 wind = vec2(0.035, -0.021) * u_time;
+
+    float broad = noise2(projected * 2.5 + wind);
+    float fine = noise2(projected * 10.5 + wind * 1.7
+                      + vec2(19.7, 4.3));
+    float foliage = 0.70 * broad + 0.30 * fine;
+    float width = max(fwidth(foliage), 0.025);
+    float opening = smoothstep(0.48 - width, 0.48 + width, foliage);
+
+    return mix(0.16, 1.0, opening);
+}
+
+vec3 compressHighlights(vec3 c)
+{
+    // Luminance-based compression preserves colored illumination.
+    c = max(c, vec3(0.0));
+    float luminance = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    return c / (1.0 + luminance);
+}
+
+void main()
+{
+    vec2 resolution = max(u_resolution, vec2(1.0));
+    vec2 uv = gl_FragCoord.xy / resolution;
+
+    vec4 source = texture(u_color, uv);
+    vec3 albedo = srgbToLinear(source.rgb);
+    float depth = clamp(texture(u_depth, uv).r, 0.0, 1.0);
+
+    // Front-facing tangent frame: +X right, +Y up, +Z toward viewer.
+    vec3 decodedNormal = texture(u_normal, uv).rgb * 2.0 - 1.0;
+    vec3 N = safeNormalize(vec3(decodedNormal.xy,
+                               max(decodedNormal.z, 0.001)));
+    vec3 V = vec3(0.0, 0.0, 1.0);
+
+    // Orthographic screen-space reconstruction, in screen-height units.
+    vec2 screenPosition = (gl_FragCoord.xy - 0.5 * resolution)
+                        / resolution.y * 2.0;
+    vec3 p = vec3(screenPosition, -2.0 * depth);
+
+    // Circular emitter parallel to the screen.
+    vec3 ringCenter = vec3(
+        0.30 + 0.12 * sin(u_time * 0.27),
+        0.65 + 0.08 * cos(u_time * 0.21),
+        1.45
+    );
+    const float ringRadius = 0.72;
+
+    // Nearest circumference point: radial projection into the ring plane.
+    // At the circle center every circumference point is equally close.
+    vec2 radial = p.xy - ringCenter.xy;
+    float radialLength = length(radial);
+    vec2 ringDirection = vec2(0.0, 1.0);
+    if (radialLength > 1e-5)
+        ringDirection = radial / radialLength;
+
+    vec3 emitter = ringCenter
+                 + vec3(ringRadius * ringDirection, 0.0);
+    vec3 toLight = emitter - p;
+    float distanceSquared = max(dot(toLight, toLight), 1e-6);
+    vec3 L = toLight * inversesqrt(distanceSquared);
+    vec3 H = safeNormalize(L + V);
+
+    float ndotl = max(dot(N, L), 0.0);
+    float diffuse = diffuseBands(ndotl);
+    float attenuation = 1.0 / (1.0 + 0.22 * distanceSquared);
+    float visibility = canopyVisibility(p, L);
+
+    // Independently threshold the highlight, not the diffuse band value.
+    float specularLobe = pow(max(dot(N, H), 0.0), 48.0);
+    float specular = softThreshold(specularLobe, 0.42);
+    specular *= smoothstep(0.0, 0.08, ndotl);
+
+    // Sample below this pixel in gl_FragCoord's bottom-left coordinate frame.
+    // Decode each sample before averaging; alpha weights visible donors.
+    float bounceOffset = mix(18.0, 76.0, depth) / resolution.y;
+    vec2 donorUV = uv - vec2(0.0, bounceOffset);
+    vec2 spread = vec2(12.0 / resolution.x, 0.0);
+
+    vec4 donor0 = texture(u_color, donorUV);
+    vec4 donor1 = texture(u_color, donorUV - spread);
+    vec4 donor2 = texture(u_color, donorUV + spread);
+    vec3 bouncedColor =
+        0.50 * srgbToLinear(donor0.rgb) * donor0.a +
+        0.25 * srgbToLinear(donor1.rgb) * donor1.a +
+        0.25 * srgbToLinear(donor2.rgb) * donor2.a;
+
+    float downward = max(dot(N, vec3(0.0, -1.0, 0.0)), 0.0);
+    float bounceStrength = 0.10 + 0.65 * downward;
+
+    vec3 lightColor = vec3(1.0, 0.88, 0.70);
+    vec3 ambient = vec3(0.065, 0.085, 0.12);
+    vec3 direct = 2.5 * lightColor * attenuation * visibility;
+
+    vec3 linearColor = albedo * (
+        ambient + diffuse * direct + bounceStrength * bouncedColor
+    );
+    linearColor += 0.65 * specular * direct;
+
+    vec3 compressed = clamp(compressHighlights(linearColor), 0.0, 1.0);
+    // Straight alpha: preserve spatially varying input coverage.
+    fragColor = vec4(clamp(linearToSrgb(compressed), 0.0, 1.0), source.a);
+}

@@ -1,0 +1,50 @@
+#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+
+float band(float d,float width) {
+    float a=max(fwidth(d)*.7,.001);
+    return 1.-smoothstep(max(0.,width-a),width+a,abs(d));
+}
+
+float segment(vec2 p,vec2 a,vec2 b,float width) {
+    vec2 v=b-a;
+    return length(p-a-v*clamp(dot(p-a,v)/max(dot(v,v),1.e-6),0.,1.))-.5*length(v)*abs(u_input.x);
+}
+
+float field(vec2 p) {
+    vec2 q=p-vec2(.5,.5);
+    float hw=.42;
+    float d=length(q)-.5*hw;
+    float edge=band(d,.045);
+    float slope=smoothstep(0.,.035,abs(d));
+    float drop=1.-smoothstep(.12,.26,abs(q.y));
+    return max(edge,slope*min(.55+.12*drop,1.));
+}
+
+void main() {
+    vec2 v=(2.*gl_FragCoord.xy-u_resolution)/max(u_resolution.y,1.);
+    float area=1.;
+    
+    float rr=length(v);
+    vec2 p=v*(.42/max(rr,.001));
+    
+    float h=smoothstep(.025,.10,field(p));
+    h=clamp(h,0.,1.);
+    
+    vec3 low=pow(vec3(.05,.52,.78),vec3(2.2)),high=pow(vec3(.83,.92,.97),vec3(2.2));
+    vec3 c=mix(low,high,clamp(.5+.5*h,0.,1.));
+    c=pow(clamp(c,0.,1.),vec3(1./2.2));
+    
+    float aa=clamp(.35*fwidth(h),0.,.25);
+    float aa2=clamp(.7*fwidth(h),0.,.25);
+    float edge=1.-smoothstep(.03+aa2,.03+aa,h);
+    vec3 bg=mix(vec3(.03,.04,.05),vec3(.16,.20,.22),clamp(.55+.55*h,0.,1.));
+    c=mix(c,bg,edge);
+    
+    fragColor=vec4(mix(vec3(.19,.205,.22),c,area),1.);
+}

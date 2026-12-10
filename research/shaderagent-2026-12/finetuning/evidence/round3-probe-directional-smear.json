@@ -1,0 +1,45 @@
+{
+  "case_id": "screen-rebuild-radial-smear-luma-levels-alpha-protect",
+  "size": [
+    256,
+    256
+  ],
+  "inputs": [
+    "constant opaque white",
+    "4 identical opaque white disks on black"
+  ],
+  "radius_px": 6,
+  "centre_offset_px": 70,
+  "fixture_note": "Time and ancillary textures retain their original two-frame schedule. Neither submitted shader reads them.",
+  "centroid_definition": "Local intensity centroid displacement in a 20 px radius, projected onto the outward radial direction. A symmetric unprocessed disk gives zero.",
+  "shaders": {
+    "r3": {
+      "answer_sha256": "2c072030a4e4b504a2598670e931768d64d6f0e7b6dd4f252a912b1654b1add1",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 Laptop GPU (0x00002757) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "white_min_rgb": 209,
+      "white_max_rgb": 209,
+      "outward_centroid_shift_px": {
+        "left": 0.0,
+        "right": 0.0,
+        "top": 0.0,
+        "bottom": 0.0
+      }
+    },
+    "r1": {
+      "answer_sha256": "8b3a50f26eabcb3bcc7db9fa34e1f9f0f57707667573603f65fb77fbd7fb0d25",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 Laptop GPU (0x00002757) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "white_min_rgb": 111,
+      "white_max_rgb": 111,
+      "outward_centroid_shift_px": {
+        "left": -0.2192,
+        "right": 0.2192,
+        "top": 0.2192,
+        "bottom": -0.2192
+      }
+    }
+  },
+  "comparison_models": {
+    "r1": "unchanged first-round LoRA",
+    "r3": "frozen A, 0.5 of B update"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+  "split": "train",
+  "rows": 512,
+  "train_npz_sha256": "e79d4c05bf196325a567eea32a22d4dd66c2f55289f68ed8c4da47cdb3b2198a",
+  "train_ids_sha256": "6f61492297f088945bda03ef3a26c5ca6666687462c8fcfb6d40aed9f012aaba",
+  "input_tokens": 653981,
+  "supervised_tokens": 443881,
+  "ignore_index": -100,
+  "eos_token_id": 151645,
+  "pad_token_id": 151643,
+  "truncations": 0,
+  "max_sequence_length": 6283,
+  "holdout_overlaps": {
+    "smoke9": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "validation180": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "paired25": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "touch_release_public_demo": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "qwen_paired25_submissions": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "astra_paired25_submissions": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "published_demo_negative": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    }
+  },
+  "tokenizer_sha256": {
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4"
+  },
+  "record_types": {
+    "replay": 352,
+    "repair": 48,
+    "direct": 112
+  },
+  "train_jsonl_sha256": "dbc7791254abbb411629b520006c0021a6f9877f1c115da60f9331f9d728f051"
+}

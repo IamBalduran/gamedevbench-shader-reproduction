@@ -1,0 +1,42 @@
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+out vec4 fragColor;
+vec2 field(vec2 p){
+    vec2 q=p+vec2(0.0,.12);float r=length(q);
+    float outerDisk=r-0.492;
+    float innerDisk=length(q-vec2(.24,.14))-0.308;
+    float moon=0.083*(r-0.43)+0.22*cos(11.*q.x+4.*q.y);
+    return vec2(min(outerDisk,innerDisk),max(outerDisk,moon));
+}
+vec2 domainPoint(vec2 uv){
+    float sector=6.2831853/6.;
+    float a=atan(uv.y,uv.x+1e-7);
+    vec2 p=vec2(cos(a-sector*u_time),sin(a-sector*u_time))*1.62;
+    p-=vec2(.11,.14);
+    return p/1.82;
+}
+vec3 pigmentField(vec2 p){
+    float d=field(p).x;
+    float face=1.-smoothstep(-.008,.008,d);
+    float level=floor(p.y*5.+0.5)/5.;
+    float band=1.-smoothstep(-.12,.11,mod(p.y*5.+.25,.26));
+    return mix(vec3(.105,.165,.177),vec3(.49,.525,.507),face)*(.69+.24*band);
+}
+vec3 shadeField(vec2 p,vec2 grad){
+    float shadow=exp(-field(p+vec2(.012,-.013)).x*158.);
+    vec3 lit=pigmentField(p);
+    lit*=1.-.34*shadow;
+    return mix(lit,vec3(.10,.22,.29),exp(-4.*grad.x));
+}
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution;
+    vec2 p=domainPoint(uv);
+    vec2 grad=vec2(field(p+vec2(1e-6,0)).x-field(p-vec2(1e-6,0)),field(p+vec2(0,1e-6)).x-field(p-vec2(0,1e-6)));
+    vec3 pigment=pigmentField(p);
+    vec3 shaded=shadeField(p,grad);
+    fragColor=vec4(clamp(shaded,0.,1.),1.);
+}

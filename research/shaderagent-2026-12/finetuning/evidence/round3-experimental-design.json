@@ -1,0 +1,47 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "parent_sha256": "071757e4a896512fc184043822b4d2760ef38dc71eb47ceeecfc03e1f32488bb",
+  "hypothesis": "Keeping first-round shader abilities while teaching new specifications may require limiting optimizer drift, revisiting executable examples, and supervising complete emissions from blank context.",
+  "target_rows": {
+    "first_round_train_replay": 352,
+    "direct_specifications": 112,
+    "repair": 48
+  },
+  "acceptance": "Use distinct final targets with execution receipts. Use only training partitions. A final independent check against protected IDs, prompts and code is required. Isolate evaluation references from remote model generation. Reserve calibration/test tasks before training.",
+  "training": {
+    "seed": 2711,
+    "parent": "r1",
+    "rank": 32,
+    "alpha": 64,
+    "freeze": "all base weights and all parent lora_A",
+    "train": "lora_B only",
+    "epochs": 1,
+    "lr": 1.5e-05,
+    "batch_rows": 32,
+    "optimizer": "fresh AdamW",
+    "loss": "cross entropy on final assistant solution and EOS only"
+  },
+  "primary": {
+    "name": "r3",
+    "strength": 0.5,
+    "weights": "B_parent + 0.5 (B_raw - B_parent); A is fixed so applied LoRA BA difference is exactly halved up to floating-point rounding",
+    "selection": "fixed before training, no selection using test outcomes"
+  },
+  "ablation": {
+    "name": "raw",
+    "strength": 1,
+    "tasks": "same 16 transfer and 8 independently authored tests, first answer only; isolates attenuation, sharing all training and prompts"
+  },
+  "evaluation": {
+    "transfer16": "historical R1, old 1600 pilot, prior remix, new r3; primary first and one eligible diagnostic",
+    "regression25": "same historical and new r3; unchanged public host, compiler-only repair policy, pre-existing visual rubric, masked image comparison",
+    "holdout8": "freeze independently before training; all R1, raw and r3 first answers; no test-specific tuning or prompt edits",
+    "generation": "unchanged frozen backend, greedy, 4096 max new tokens"
+  },
+  "decision": "Retain R1 as default unless R3 preserves broad regression behavior and gains transfer or independently held-out behavior. Report each task separately, including gains lost to regressions. Never add render counts to semantic passes or sum the same test at two stages.",
+  "scope": "Changes to replay, training length, learning rate and frozen matrices are bundled relative to earlier runs; only raw-versus-half isolates one intervention. Budget differs from the historical 1600-row runs. No claim about phone deployment or a general frontier-model comparison.",
+  "references": [
+    "https://arxiv.org/abs/2308.03303",
+    "https://arxiv.org/abs/2109.01903"
+  ]
+}

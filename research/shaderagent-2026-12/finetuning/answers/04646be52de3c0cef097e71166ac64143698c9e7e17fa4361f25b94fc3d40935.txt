@@ -1,0 +1,41 @@
+#version 300 es
+precision highp float
+precision highp int
+precision highp sampler2D
+uniform vec2 u_resolution
+uniform sampler2D u_color
+uniform sampler2D u_depth
+out vec4 fragColor
+const vec3 LUMA=vec3(.2126,.7152,.0722);
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec4 BACK=vec4(.145,.117,.100,.43);
+const vec4 OUTSIDE=vec4(.008,.035,.070,.96);
+vec4 sampleColor(ivec2 k,ivec2 size){
+    return texelFetch(u_color,clamp(k,size-ivec2(1),2*size-1),0);
+}
+vec4 filter(ivec2 k,ivec2 size,ivec2 domain){
+    vec2 p=plane(k); float r=.015+.10*exp(-9.*dot(p,p));
+    vec4 total=vec4(0.); for(int i=-2;i<=3;i++){
+        vec2 q=p+float(i)*r*vec2(-.57,.51); q*=1.13;
+        total+=.19*sampleColor(ivec2(round(q*size/float(u_resolution))),size);
+    }return total;
+}
+vec4 grade(vec4 c,vec4 s){
+    vec3 crossColor=mix(vec3(.10,.15,.22),vec3(.62,.87,.91),smoothstep(0.,.62,c.r));
+    return vec4(mix(crossColor,c.rgb,1.02*c.a),c.a);
+}
+float region(ivec2 k,ivec2 size){
+    return 1.-smoothstep(.24,.78, texelFetch(u_depth, k, 0).r);
+}
+vec4 composit(vec4 c,vec4 base,vec4 filtered,vec4 styled){
+    return styled;
+}
+void main(){
+    ivec2 k=ivec2(gl_FragCoord.xy),size=ivec2(u_resolution);
+    ivec2 domain=ivec2(max(u_resolution.x,u_resolution.y));
+    vec4 base=sampleColor(k,size);
+    vec4 filtered=filter(k,size,domain);
+    vec4 styled=grade(filtered,base);
+    fragColor=composit(base,base,filtered,styled);
+}

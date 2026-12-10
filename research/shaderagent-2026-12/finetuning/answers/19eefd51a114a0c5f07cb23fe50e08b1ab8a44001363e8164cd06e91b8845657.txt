@@ -1,0 +1,158 @@
+@@ init.frag
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+
+out vec4 fragColor;
+
+vec2 hash22(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.xx + q.yz) * q.zy);
+}
+
+void main() {
+    // 每格一个确定性的偏心种子；不依赖时间。
+    vec2 grid = max(floor(u_resolution / 48.0), vec2(1.0));
+    vec2 cellSize = u_resolution / grid;
+    vec2 g = gl_FragCoord.xy / cellSize;
+    vec2 cell = floor(g);
+    vec2 center = 0.5 + 0.42 * (hash22(cell) - 0.5);
+    vec2 delta = (fract(g) - center) * cellSize;
+
+    float radius = 0.155 * min(cellSize.x, cellSize.y);
+    float aa = min(0.75, radius * 0.4);
+    float excitation = 1.0 - smoothstep(
+        radius - aa, radius + aa, length(delta)
+    );
+
+    // R：激发量；G：恢复变量。BA 不参与模拟。
+    fragColor = vec4(excitation, 0.0, 0.0, 1.0);
+}
+
+@@ step.frag
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform sampler2D u_buffer;
+uniform vec2 u_resolution;
+uniform float u_time;
+
+out vec4 fragColor;
+
+ivec2 wrapPixel(ivec2 p, ivec2 size) {
+    return (p % size + size) % size;
+}
+
+vec2 readState(ivec2 p, ivec2 size) {
+    return texelFetch(u_buffer, wrapPixel(p, size), 0).rg;
+}
+
+void main() {
+    ivec2 size = textureSize(u_buffer, 0);
+    ivec2 p = ivec2(gl_FragCoord.xy);
+
+    vec2 state = readState(p, size);
+    float u = state.r;
+    float v = state.g;
+
+    // 网格间距为 1 像素；显式环绕保证四边周期连接。
+    float lap =
+        readState(p + ivec2( 1,  0), size).r +
+        readState(p + ivec2(-1,  0), size).r +
+        readState(p + ivec2( 0,  1), size).r +
+        readState(p + ivec2( 0, -1), size).r -
+        4.0 * u;
+
+    // FitzHugh–Nagumo 型激发膜。
+    // 固定数值步长，避免把宿主的绝对时间当作积分步长。
+    const float dt = 0.22;
+    const float diffusion = 0.90;
+    const float threshold = 0.12;
+    const float recoveryRate = 0.045;
+    const float recoveryDecay = 1.10;
+
+    float du = diffusion * lap
+             + 3.0 * u * (1.0 - u) * (u - threshold) - v;
+    float dv = recoveryRate * (u - recoveryDecay * v);
+
+    // 不裁剪状态，保留恢复过程中的轻微负向回落。
+    fragColor = vec4(u + dt * du, v + dt * dv, 0.0, 1.0);
+}
+
+@@ display.frag
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform sampler2D u_buffer;
+uniform sampler2D u_color;
+uniform vec2 u_resolution;
+uniform float u_time;
+
+out vec4 fragColor;
+
+vec3 srgbToLinear(vec3 c) {
+    c = clamp(c, 0.0, 1.0);
+    return mix(
+        c / 12.92,
+        pow((c + 0.055) / 1.055, vec3(2.4)),
+        step(vec3(0.04045), c)
+    );
+}
+
+vec3 linearToSrgb(vec3 c) {
+    c = max(c, vec3(0.0));
+    return mix(
+        12.92 * c,
+        1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+        step(vec3(0.0031308), c)
+    );
+}
+
+void main() {
+    vec2 uv = gl_FragCoord.xy / u_resolution;
+    vec2 state = texture(u_buffer, uv).rg;
+    vec4 base = texture(u_color, uv);
+
+    float field = state.r;
+    float pixelWidth = max(fwidth(field), 1e-5);
+
+    // 平滑阶跃累积成分层色带，每个边界同时绘制等值线。
+    float bands = 0.0;
+    float contour = 0.0;
+    for (int i = 1; i <= 8; ++i) {
+        float level = float(i) / 9.0;
+        bands += smoothstep(
+            level - 0.5 * pixelWidth,
+            level + 0.5 * pixelWidth,
+            field
+        ) / 8.0;
+
+        float distanceInPixels = abs(field - level) / pixelWidth;
+        float line = 1.0 - smoothstep(0.35, 1.25, distanceInPixels);
+        contour = max(contour, line);
+    }
+
+    vec3 baseLinear = srgbToLinear(base.rgb);
+    vec3 cold = vec3(0.012, 0.065, 0.11);
+    vec3 hot = vec3(0.95, 0.32, 0.055);
+    vec3 membrane = mix(cold, hot, bands);
+
+    // 恢复变量提供温和的紫色偏移。
+    float recovery = clamp(state.g * 9.0, 0.0, 1.0);
+    membrane = mix(membrane, vec3(0.19, 0.045, 0.28), recovery * 0.35);
+
+    vec3 color = mix(baseLinear, membrane, 0.78);
+    color = mix(color, vec3(0.80, 0.94, 1.0), contour * 0.85);
+
+    // 输出 sRGB、非预乘 alpha；保留底图的空间透明度。
+    fragColor = vec4(
+        linearToSrgb(clamp(color, 0.0, 1.0)),
+        base.a
+    );
+}

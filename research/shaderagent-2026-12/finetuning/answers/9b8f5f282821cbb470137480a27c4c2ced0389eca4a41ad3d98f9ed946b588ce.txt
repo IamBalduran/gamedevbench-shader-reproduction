@@ -1,0 +1,52 @@
+#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform vec4 u_input;
+out vec4 fragColor;
+
+float segment(vec2 p, vec2 a, vec2 b) {
+    vec2 ab = b - a;
+    return length(p - a - ab * clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0));
+}
+
+float band(float d, float width) {
+    float a=max(fwidth(d)*.7,.001);
+    return 1.-smoothstep(max(0.,width-a),width+a,abs(d));
+}
+
+float energyField(vec2 q) {
+    float angle=u_input.x*6.2831853;
+    float h=.25*sin(6.*q.x+2.5*q.y)+.18*sin(3.*q.x-4.*q.y)+.09*sin(5.*q.y+3.*q.x);
+    float slope=(.25*6.*cos(6.*q.x+2.5*q.y)+.18*2.*(-4.)*cos(3.*q.x-4.*q.y)+.09*5.*cos(5.*q.y+3.*q.x))*u_input.x;
+    float drop=segment(q,vec2(.5,.18),vec2(.22,.78));
+    return min(drop,.22+.22*slope-h);
+}
+
+void main() {
+    vec2 v=(2.*gl_FragCoord.xy-u_resolution)/max(u_resolution.y,1.);
+    float area=1.;
+    
+    float radius=length(v);
+    float cut=1.-smoothstep(.42,1.,radius);
+    vec2 q=v*vec2(1.,.84)*.55;
+    q*=.55;
+    
+    float h=energyField(q);
+    float d=max(fwidth(h),.001);
+    float aa=1.-smoothstep(.035,d,h);
+    float h0=clamp(h,.015-.04*aa,.96+.03*aa);
+    float h1=clamp(h,.015-.04*aa,.96+.03*aa);
+    float h2=clamp(h,.015-.04*aa,.96+.03*aa);
+    
+    float inside=1.-smoothstep(.015,.095,radius);
+    vec3 back=mix(vec3(.03,.04,.05),vec3(.12,.16,.19),inside);
+    float leg=1.-smoothstep(.015,.095,abs(h));
+    vec3 liquid=mix(vec3(.05,.52,.78),vec3(.83,.92,.97),leg);
+    vec3 color=mix(back,liquid,1.-.55*aa);
+    color=mix(color,vec3(.91,.26,.32),.65*aa*leg);
+    color=mix(color,vec3(.07,.24,.43),.65*aa*(1.-leg));
+    
+    fragColor=vec4(mix(vec3(.19,.20,.21),color,area),1.);
+}

@@ -1,0 +1,109 @@
+{
+  "round1-balanced": {
+    "kit_sha256": "71ba6d14b30c69bab463252d2b4fec66492c54af913986812777eb70de2b84ab",
+    "extracted": {
+      "train.py": "c16d3e04d39adb76f4e0104a3ac8537fe509ce1a9573c14f9be1f44c650c55ec",
+      "config.json": "6b3babd7573fae463748df6cfda7277e4d5c2db157bffe3d05d82fe1e368b0cc",
+      "selftest.py": "d0fceca8a7ba653edaa7845e007184279967343b3c72a1dbe04114467c5e251a",
+      "prepare.py": "53415e2aab86c40d65e9fdcca6a11bef052da281dfa333b085583ca7b369f4a0"
+    },
+    "input_manifest_sha256": "80f09fbe9387eed7fe99a84adc7d8afb680468f8a49e2c87b7b673aea307af07",
+    "original_arrays": {
+      "input_ids": {
+        "dtype": "int32",
+        "elements": 12745292,
+        "sha256": "92185e4cc7a7013d98545c9b0f1f80583af63f4e24af337820877e71342ce278"
+      },
+      "labels": {
+        "dtype": "int32",
+        "elements": 12745292,
+        "sha256": "d093b41ec494c1a41297a57edce9d1d60530d2ebd0635e77c2722c1a37c047a3"
+      },
+      "offsets": {
+        "dtype": "int64",
+        "elements": 10241,
+        "sha256": "4f6949d2b7e19bad20a7e2b50692ba84c15a920e4c50aaaaa720055c26eeb55f"
+      }
+    },
+    "training_receipt_check": "exact first-round kit source; training completion receipt confirms encoded row count and 320 updates"
+  },
+  "round2-pilot": {
+    "kit_sha256": "9d3ee7ada7827569dae89f269e69ffae646a93c777a1b246d0ab55acb81eae41",
+    "extracted": {
+      "train.py": "966cd332b6a7a406625f46bad756aa1f9f89083b2131797559d97ab234f6120b",
+      "config.json": "5ce489c7e93fe098741ea3a08630ff5b421a99a95d9af1eb8a4ff73fbf074b12"
+    },
+    "input_manifest_sha256": "ad92318bc39f050b5a16ae5e8ecf80f9ccd6d6265d3b2b4a0d17700e96f5ba80",
+    "original_arrays": {
+      "input_ids": {
+        "dtype": "int32",
+        "elements": 1840564,
+        "sha256": "b2aabe6d058ea1785db931ef114bc32293e2164e19b350e384db1c483fd48cb9"
+      },
+      "labels": {
+        "dtype": "int32",
+        "elements": 1840564,
+        "sha256": "fa6af0b92555b4b1defc4903e6efc6242ace204a5f011e66df66002168f2e0ae"
+      },
+      "offsets": {
+        "dtype": "int64",
+        "elements": 1601,
+        "sha256": "e2dc2a16b5da7f753cfa289982a5fee5d5309d46174fb1f112825507185010c3"
+      }
+    },
+    "training_receipt_check": "trainer and configuration match recorded training protocol"
+  },
+  "round2-remix": {
+    "kit_sha256": "82b85bbe3b78d50ef4aa5260054cafa5633bfddb1c8df1b98b837c5880e741b3",
+    "extracted": {
+      "train.py": "297f2b4b175f422bbe622f32563ab2ca845d811e5a94a85bc4e56826043a4e16",
+      "config.json": "5ce489c7e93fe098741ea3a08630ff5b421a99a95d9af1eb8a4ff73fbf074b12"
+    },
+    "input_manifest_sha256": "dc63ce1ce08fcaa72e1540f6735de728c7cad002d451016ddd5e868dc9f33124",
+    "original_arrays": {
+      "input_ids": {
+        "dtype": "int32",
+        "elements": 2105707,
+        "sha256": "514e762c390d3c22aa1146b19ceee0dc4978c50a922f09a1bd9065b0cd62d21f"
+      },
+      "labels": {
+        "dtype": "int32",
+        "elements": 2105707,
+        "sha256": "ba31c25689fc1174e8c1d16814631828c86f43ca97e951bfb7e633327d30a3c7"
+      },
+      "offsets": {
+        "dtype": "int64",
+        "elements": 1601,
+        "sha256": "880775fc26edab39974c7c7537ce88bc98ac3043c5e492b077dfcb4abc76dae0"
+      }
+    },
+    "training_receipt_check": "trainer and configuration match recorded training protocol"
+  },
+  "round3-spec": {
+    "kit_sha256": "25f52fa42d112777e7365ee62de698b7cd0b0090d0a4914dc53899fd0ae06f53",
+    "extracted": {
+      "train.py": "747365b8c220ca52cf9d572ffec6ed833c31b7965cc1401cd213dcd0ec093a1c",
+      "config.json": "264da536489748dc6271e5d2c8115864e04cff0c8698d07d2522f837c22c3a61"
+    },
+    "input_manifest_sha256": "6caab429eb37f0da72472224b2e182c169137da3a2c9da0a993e1610d2b94367",
+    "original_arrays": {
+      "input_ids": {
+        "dtype": "int32",
+        "elements": 653981,
+        "sha256": "53143d8f965e42a0e10be03e1fcbe0f6e4d169f4a1c28a9beb9bfb0b3237b68b"
+      },
+      "labels": {
+        "dtype": "int32",
+        "elements": 653981,
+        "sha256": "c8648cbccc9ef9c9e9438421bf7c1aff89d2e210d04a01783f6aa73e07455a6c"
+      },
+      "offsets": {
+        "dtype": "int64",
+        "elements": 513,
+        "sha256": "cede9190e2903335b4117fe85f5453ba45cf47c5c9bbf09b1e5da6c776f59069"
+      }
+    },
+    "training_receipt_check": "trainer and configuration match recorded training protocol",
+    "export_half_sha256": "047eacaa8846c01a864d9dc8ef8e064194ab4630069b16849248b8d6aa293acf"
+  }
+}

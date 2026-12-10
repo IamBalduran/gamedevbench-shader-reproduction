@@ -1,0 +1,73 @@
+#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_resolution;
+uniform vec4 u_input;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x+q.y)*q.z);
+}
+
+float noise2(vec2 p) {
+    vec2 i=floor(p), f=fract(p), t=f*f*(3.0-2.0*f);
+    return mix(mix(hash21(i),hash21(i+vec2(1,0)),t.x),
+               mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),t.x),t.y);
+}
+
+mat2 turn(float a) {
+    float c=cos(a),s=sin(a);
+    return mat2(c,s,-s,c);
+}
+
+float fbm4(vec2 p) {
+    float v=0.0;
+    float amplitude=.54;
+    mat2 r=turn(.61);
+    for (int i=0;i<4;i++) {
+        v+=amplitude*noise2(p);
+        p=r*p*2.03+vec2(13.4,8.1);
+        amplitude*=.46;
+    }
+    return v;
+}
+
+float band(float d,float width) {
+    float a=max(fwidth(d)*.7,.001);
+    return 1.-smoothstep(max(0.,width-a),width+a,abs(d));
+}
+
+float segment(vec2 p,vec2 a,vec2 b,float width) {
+    vec2 v=b-a;
+    return length(v*clamp(dot(p-a,v)/max(dot(v,v),1.e-6),0.,1.)-a)-width;
+}
+
+float energyField(vec2 q) {
+float a=length(q-u_input.xy),b=length(q-u_input.zw);
+    b=max(b,.001);
+    return min(a,b+0.06*cos(u_time));
+}
+
+vec2 atLocal(vec2 p) {
+    return p*3.85;
+}
+
+vec3 renderField(vec2 q,float e) {
+float width=.065+.048*fbm4(q*2.4);
+float edge=band(e,width);
+float stop=.012+.042*fbm4(q*4.);
+float inside=1.-smoothstep(.012,.042+width,e);
+vec3 c=mix(vec3(.04,.4,.22),vec3(.94,.3,0.12),clamp(.91*inside+.14*edge,0.,1.));
+return mix(c,vec3(.86,.90,.80),clamp(.83*edge+.3*stop,0.,1.));
+}
+
+void main() {
+    vec2 p=(2.*gl_FragCoord.xy-u_resolution)/max(u_resolution.y,1.);
+    vec2 q=atLocal(p);
+    float e=energyField(q);
+    vec3 c=renderField(q,e);
+    fragColor=vec4(c,1.);
+}

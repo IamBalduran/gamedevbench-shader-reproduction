@@ -1,0 +1,36 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec2 TAU=vec2(6.2831853,0.);
+
+float band(float d,float width){float a=max(fwidth(d),.001);
+   return 1.-smoothstep(max(0.,width-a),width+a,abs(d));}
+
+vec2 field(vec2 p){
+    float a=atan(p.y,p.x), r=length(p);
+    float u=a/TAU.x,v=r*3.8;
+    float a=mod(u+.24*v,1.), b=mod(v-.24*u,1.);
+    float coarse=min(band(a-.5,.08),band(b-.5,.08));
+    float fine=max(band(a-.5,.028),band(b-.5,.028));
+    float seam=1.-smoothstep(-.005,.005,fine-coarse);
+    float field=.41+.33*coarse+.36*fine+.14*seam;
+    return vec2(field,1.-seam);
+}
+
+vec3 pigment(float h){float l=.32+.13*cos(11.*h);return mix(vec3(.055,.18,.26),vec3(l,l,l),smoothstep(0.,.58,h));}
+
+vec3 shade(vec2 p){float e=.035*(.5-rand(p*17.));float h=clamp(field(p+e*.12).x,0.,1.);
+    float grain=hash21(floor(p*199.));h=mix(h,h+.085*(1.-smoothstep(.38,.59,h)),.55+.35*grain);
+    float band=1.-smoothstep(.39,.59,h);vec3 pigment=pigment(h);
+    return .80*vec3(pigment*(.64+.87*band)+.06*grain)+vec3(0.,0.,0.);
+}
+
+void main(){
+    vec2 p=plane(ivec2(gl_FragCoord.xy));
+    fragColor=vec4(shade(p),1.);
+}

@@ -1,0 +1,24 @@
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform sampler2D u_color;
+out vec4 fragColor;
+vec3 lin(vec3 x){return mix(x/12.92,pow((x+0.055)/1.055,vec3(2.4)),step(vec3(0.04045),x));}
+vec3 srgb(vec3 x){x=max(x,vec3(0));return mix(12.92*x,1.055*pow(x,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),x));}
+float lum(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}
+vec2 safeUV(vec2 p){return clamp(p/u_resolution,0.0,1.0);}
+vec3 rgbAt(vec2 uv){return lin(texture(u_color,safeUV(uv)).rgb);}
+vec3 rebuild(vec2 uv,vec2 s){vec3 total=vec3(0.0);for(int i=0;i<6;i++){float t=.16666667+float(i)*.16666667;total+=rgbAt(uv-.185*s*t)*exp(-9.0*t);}return total/6.0;}
+vec3 grade(vec3 c,float y){float stepLum=.20;float band=lum(round(c/stepLum)*stepLum);return .84*mix(vec3(band),c,smoothstep(0.0,.105,y));}
+float region(vec2 uv,vec3 base){return smoothstep(.14,.84,texture(u_color,safeUV(uv)).a);}
+vec3 combine(vec2 uv,vec3 base,vec3 filtered){return mix(base,filtered,region(uv,base));}
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution;
+    vec2 s=1.0/u_resolution;
+    vec3 base=rgbAt(uv);
+    vec3 filtered=rebuild(uv,s);
+    vec3 styled=grade(filtered,lum(filtered));
+    fragColor=vec4(clamp(combine(uv,base,styled),0.0,1.0),texture(u_color,safeUV(uv)).a);
+}

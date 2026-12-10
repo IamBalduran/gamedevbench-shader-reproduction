@@ -1,0 +1,496 @@
+{
+  "date": "2026-12-10",
+  "kind": "release replay with reference submissions, not a model benchmark",
+  "device": "NVIDIA GeForce RTX 4090 Laptop GPU",
+  "browser": "Chromium 161",
+  "seed": "20261210",
+  "numericRowsPerGroup": 8,
+  "numericRowsTotal": 3456,
+  "graded": 120,
+  "fullMarks": 119,
+  "residencyAllConditionsPassed": true,
+  "residencyStarterScore": 6.063094763988897,
+  "localRestoreFilesVerified": 1781,
+  "cases": {
+    "compose/st-WltSRB": {
+      "status": "scored",
+      "score": 100
+    },
+    "compose/st-msXXDS": {
+      "status": "scored",
+      "score": 100
+    },
+    "compose/st-wl3cDj": {
+      "status": "scored",
+      "score": 100
+    },
+    "compose/st-wtKBDD": {
+      "status": "scored",
+      "score": 100
+    },
+    "kernel/amd-ray-shadow-denoiser": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/filament-dpcf-shadow": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/filament-pcss-shadow": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-2d-holographic-card-shader": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-2d-retro-dithered-lighting-fog-of-war": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-absorption-based-stylized-water": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-anime-style-eyes-procedural-anime-eye-shader": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-canvas-item-halftone-shader": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-car-tracks-on-snow-or-sand-using-viewport-textures-and-particles": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-cartoon-3d-fire": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-contact-refinement-parallax-mapping": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-drop-in-pbr-2d-lighting-system-with-soft-shadows-and-ambient-occlusion": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-fake-window-interior-shader": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-frosted-glass-gaussian-blur": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-high-quality-post-process-outline": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-improved-spom-with-outline-detection-and-self-shadowing": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-mobius-outline-hatching": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-pixel-art-tileset-texture-mapping-with-trim-animation-godot-4": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-pixel-cloud-shader": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-procedural-cloth-wrinkles-shader": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-procedural-marble-shader": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-procedural-metaballic-splash": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-procedural-pixelated-sea-shader": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-procedural-stained-glass-shader": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-rain-on-glass-2": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-rain-puddles-v1": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-realistic-fdm-3d-printed-shader-material": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-screen-space-frost-with-volumetric-snow": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-selective-post-processing-via-material-id-masking-on-a-second-visibility-layer": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-skyward-sword-pointillism-with-depth": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-spatial-fire-raymarched": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-stochastic-hex-tiling-mikkelsens-adaptation": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-stylized-lava-improved": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-subsurface-scattering-foliage-with-trampling-and-wind": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-terrain-mesh-blending-godot-4-3": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-volumetric-billboards-3d-texture-sampled-by-plane-stacking": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/gdsh-wind-waker-water-no-textures-needed": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-0227db4fa25b": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-02fc62f75254": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-05de82b66f2f": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-09d4648420ea": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-175433cc5b27": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-1c24b33cf68a": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-3a1c8d7a7c1b": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-432b9988f8df": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-55a30a7e4dec": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-62e23954f406": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-76fc78aedc94": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-7dcca9528d6b": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-7f5d5e3a893c": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-8991183371bc": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-8991b851cfb7": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-910e9c886773": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-97c97d03dcd9": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-9ba2798b1ea1": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-a876c78abb2e": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-a91dd7309493": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-c187342228e7": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-c5e861d6b12a": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-ea03e0a68ad6": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-f01068675e48": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/github-f77fd3caead5": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/jimenez-separable-skin": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/khronos-sparse-image-resident-fallback": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/mitsuba-hair": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/mitsuba-measured": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/mitsuba-polarizer": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/mjp-four-moment-shadow": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/mjp-stable-shadow-cascades": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/purchased-easy-fog-godot": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/purchased-explosions-godot": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/purchased-ice-crystal-spell-godot": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/purchased-lightning-attack-godot": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/purchased-river-water-godot": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/purchased-skill-vfx-godot": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/purchased-ultra-volumetrics-godot": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/purchased-vfx18-godot": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/purchased-volumetric-lights-godot": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/sidefx-channel-packing-pyro-data-using-the-texture-sheets-rop": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/sidefx-impact-decals": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/sidefx-project-titan-train-destruction-fx": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-3d-lut-grading": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-gltf-brushed-anisotropy": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-ies-photometric": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_compute_cloth": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_compute_particles_rain": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_materials_envmaps_bpcem": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_materials_retroreflection": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_parallax_uv": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_particles_soft": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_postprocessing_ao": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_postprocessing_motion_blur": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_postprocessing_ssr_stochastic": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_reflection_roughness": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_tsl_angular_slicing": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_tsl_earth": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_tsl_halftone": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_tsl_occlusion_dither": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_tsl_vfx_linkedparticles": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_tsl_vfx_tornado": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_tsl_wood": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/three-webgpu_volume_lighting_traa": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/tressfx-coverage": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/tressfx-ppll": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/tressfx-shadow": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/unity-adam-rect-shadow": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/wicked-vt-atlas-lookup": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "kernel/xbox-minmip-sampler-feedback": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "native-test/st-msXXDS": {
+      "status": "scored",
+      "score": 100
+    },
+    "scene/st-WltSRB": {
+      "status": "scored",
+      "score": 100
+    },
+    "scene/st-msXXDS": {
+      "status": "scored",
+      "score": 100
+    },
+    "scene/st-wl3cDj": {
+      "status": "scored",
+      "score": 100
+    },
+    "scene/st-wtKBDD": {
+      "status": "scored",
+      "score": 100
+    },
+    "workbench/filament-pcss-shadow": {
+      "status": "scored",
+      "score": 100.0
+    },
+    "workbench/khronos-sparse-image-resident-fallback": {
+      "status": "scored",
+      "score": 99.97520002866275
+    },
+    "workbench/mitsuba-hair": {
+      "status": "scored",
+      "score": 100.0
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "team": {
+    "repo": "SinerChen/shader-effects-handoff",
+    "visibility": "private",
+    "branch": "main",
+    "before_commit": "f93c88b916c0dde3a1dd4f3f56cf0068fa79d3f8",
+    "tree_entries": 77821,
+    "method": "All tracked paths and blob identifiers on default-branch HEAD, plus prior release tags/asset names. Historic release zip contents not unpacked; findings apply to these editions.",
+    "historical_release_tags": [
+      "lightning-attack-godot-v1.0.0",
+      "formal-round1-50-20261102",
+      "snapshot-20261016"
+    ],
+    "identical_tracked_files": {
+      "results/review-ready/questions.json": [],
+      "results/review-ready/verification.json": [],
+      "results/review-ready/README.md": [],
+      "evaluate_ready.py": [],
+      "results/round1-balanced/train.jsonl": [],
+      "results/round1-balanced/validation.jsonl": [],
+      "results/round1-paired25/comparison.json": [],
+      "results/round2-pilot/train.jsonl": [],
+      "results/round2-remix/train.jsonl": [],
+      "results/round2-remix/comparison.json": [],
+      "results/round3-spec/train.jsonl": [],
+      "results/round3-spec/scores.json": [],
+      "results/round3-spec/finetune/training/verification.json": []
+    },
+    "other_branch": {
+      "name": "add-explosions-full-20261112",
+      "tip": "f5fc17ab0cdaa88b38d416a9842d31396873b46e",
+      "identical_sampled_files": []
+    }
+  },
+  "personal": {
+    "repo": "IamBalduran/gamedevbench-shader-reproduction",
+    "visibility": "public",
+    "branch": "main",
+    "before_commit": "8fe5226339f82ee1e23c91f98e38f0dc203de597",
+    "tree_entries": 51936,
+    "method": "All tracked paths and blob identifiers on default-branch HEAD, plus prior release tags/asset names. Historic release zip contents not unpacked; findings apply to these editions.",
+    "historical_release_tags": [],
+    "identical_tracked_files": {
+      "results/review-ready/questions.json": [],
+      "results/review-ready/verification.json": [],
+      "results/review-ready/README.md": [],
+      "evaluate_ready.py": [],
+      "results/round1-balanced/train.jsonl": [],
+      "results/round1-balanced/validation.jsonl": [],
+      "results/round1-paired25/comparison.json": [],
+      "results/round2-pilot/train.jsonl": [],
+      "results/round2-remix/train.jsonl": [],
+      "results/round2-remix/comparison.json": [],
+      "results/round3-spec/train.jsonl": [],
+      "results/round3-spec/scores.json": [],
+      "results/round3-spec/finetune/training/verification.json": []
+    }
+  }
+}

@@ -1,0 +1,169 @@
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+
+out vec4 fragColor;
+
+const vec3 BASE_SRGB = vec3(0.063, 0.11, 0.14);
+const vec3 PATTERN_SRGB = vec3(0.63, 0.76, 0.75);
+const float TAU = 6.28318530718;
+
+vec3 srgbToLinear(vec3 c)
+{
+    return mix(
+        c / 12.92,
+        pow((c + 0.055) / 1.055, vec3(2.4)),
+        step(vec3(0.04045), c)
+    );
+}
+
+vec3 linearToSrgb(vec3 c)
+{
+    c = max(c, vec3(0.0));
+    return mix(
+        12.92 * c,
+        1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+        step(vec3(0.0031308), c)
+    );
+}
+
+vec2 flowingDomain(vec2 p)
+{
+    float t = u_time * 0.19;
+    vec2 displacement;
+    displacement.x =
+        0.105 * sin(1.65 * p.y + 0.63 * p.x + t) +
+        0.040 * sin(3.10 * p.y - 1.20 * p.x - 0.71 * t);
+    displacement.y =
+        0.105 * sin(1.48 * p.x - 0.54 * p.y - 0.83 * t) +
+        0.040 * sin(2.90 * p.x + 1.35 * p.y + 0.65 * t);
+    return p + displacement;
+}
+
+// A smooth, bounded contrast curve; no thresholding or discarded base layer.
+float compressContrast(float x)
+{
+    float v = 2.25 * (x - 0.47);
+    return 0.5 + 0.5 * v / sqrt(1.0 + v * v);
+}
+
+// x: tonal pattern; y: embossed height.
+vec2 materialField(vec2 p, float footprint)
+{
+    vec2 w = flowingDomain(p);
+    vec2 q = 4.0 * vec2(
+        dot(w, vec2(0.70710678, 0.70710678)),
+        dot(w, vec2(-0.70710678, 0.70710678))
+    );
+
+    vec2 cell = floor(q + 0.5);
+    vec2 local = q - cell;
+
+    // Distances to the two diagonal rope families.
+    vec2 ropeDistance = abs(local);
+    float nearestRope = min(ropeDistance.x, ropeDistance.y);
+    float aa = 4.8 * footprint;
+    float width = sqrt(0.068 * 0.068 + aa * aa);
+    float rope = exp(-0.5 * nearestRope * nearestRope / (width * width));
+
+    float along = ropeDistance.x < ropeDistance.y ? q.y : q.x;
+    float across = ropeDistance.x < ropeDistance.y ? local.x : local.y;
+    float fiberVisibility = 1.0 - smoothstep(0.035, 0.095, aa);
+    float fibers = sin(TAU * (7.0 * along + 3.0 * across));
+    float ropeProfile = rope * (0.94 + 0.06 * fibers * fiberVisibility);
+
+    // Each intersection receives its own circular knot, covering both ropes.
+    float radius = length(local);
+    float knotMask = 1.0 - smoothstep(
+        max(0.01, 0.139 - aa), 0.185 + aa, radius
+    );
+    float knotDome = exp(-0.5 * radius * radius / (0.113 * 0.113));
+    float knotGroove = sin(TAU * (8.0 * radius - 0.55 * local.x));
+    float knotSignal = 0.69 + 0.26 * knotDome
+                     + 0.035 * knotGroove * fiberVisibility;
+
+    float broadVariation =
+        0.035 * sin(2.7 * w.x + 1.8 * w.y) +
+        0.025 * sin(4.1 * w.y - 1.2 * w.x);
+    float baseSignal = 0.12 + broadVariation;
+    float rawSignal = mix(
+        baseSignal + 0.76 * ropeProfile,
+        knotSignal + broadVariation,
+        knotMask
+    );
+    float pattern = compressContrast(rawSignal);
+
+    // Negative relief: the net is pressed into the substrate.
+    float height = -0.031 * pattern - 0.005 * knotMask * knotDome;
+    return vec2(pattern, height);
+}
+
+void main()
+{
+    vec2 resolution = max(u_resolution, vec2(1.0));
+    float shortSide = min(resolution.x, resolution.y);
+    vec2 p = (2.0 * gl_FragCoord.xy - resolution) / shortSide;
+    float footprint = 2.0 / shortSide;
+
+    vec2 field = materialField(p, footprint);
+    float epsilon = max(0.0007, 0.65 * footprint);
+
+    float hx0 = materialField(p - vec2(epsilon, 0.0), footprint).y;
+    float hx1 = materialField(p + vec2(epsilon, 0.0), footprint).y;
+    float hy0 = materialField(p - vec2(0.0, epsilon), footprint).y;
+    float hy1 = materialField(p + vec2(0.0, epsilon), footprint).y;
+
+    vec2 gradient = vec2(hx1 - hx0, hy1 - hy0) / (2.0 * epsilon);
+    vec3 N = normalize(vec3(-gradient, 1.0));
+    vec3 V = vec3(0.0, 0.0, 1.0);
+
+    float motion = sin(u_time * 0.23);
+    vec3 lightPosition = vec3(
+        -1.75 + 1.45 * motion,
+         1.35 + 1.45 * motion,
+         2.70
+    );
+    vec3 L = normalize(lightPosition - vec3(p, field.y));
+    vec3 H = normalize(L + V);
+
+    float NoL = max(dot(N, L), 0.0);
+    float NoV = max(dot(N, V), 0.001);
+    float NoH = max(dot(N, H), 0.0);
+    float VoH = max(dot(V, H), 0.0);
+
+    vec3 albedo = mix(
+        srgbToLinear(BASE_SRGB),
+        srgbToLinear(PATTERN_SRGB),
+        field.x
+    );
+
+    // White dielectric microfacet reflection.
+    float roughness = mix(0.58, 0.40, field.x);
+    float a = roughness * roughness;
+    float a2 = a * a;
+    float denominator = NoH * NoH * (a2 - 1.0) + 1.0;
+    float D = a2 / (3.14159265 * denominator * denominator);
+
+    float k = (roughness + 1.0);
+    k = k * k * 0.125;
+    float Gv = NoV / (NoV * (1.0 - k) + k);
+    float Gl = NoL / (NoL * (1.0 - k) + k);
+    float F = 0.04 + 0.96 * pow(1.0 - VoH, 5.0);
+    float specular = D * Gv * Gl * F / max(4.0 * NoV * NoL, 0.001);
+
+    float cavity = 1.0 - 0.12 * field.x;
+    vec3 ambient = albedo * (0.30 + 0.08 * N.z) * cavity;
+    vec3 direct = 2.7 * NoL *
+        (albedo * (1.0 - F) / 3.14159265 + vec3(specular));
+
+    vec3 color = ambient + direct;
+    fragColor = vec4(linearToSrgb(clamp(color, 0.0, 1.0)), 1.0);
+}

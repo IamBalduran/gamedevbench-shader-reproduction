@@ -1,0 +1,50 @@
+@@ init.frag
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+void main(){vec2 uv=gl_FragCoord.xy/u_resolution;float phase=uv.x*29.+sin(uv.y*71.+u_time*.35);float envelope=.18+.74*cos(phase)*cos(phase);float level=envelope*(1.-smoothstep(.12,.44,envelope));fragColor=vec4(level,0,0,1);}
+@@ step.frag
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+vec4 tap(ivec2 k){return texelFetch(u_buffer,k,0);}
+void main(){
+    ivec2 size=ivec2(u_resolution),id=ivec2(gl_FragCoord.xy);
+    float state=tap(id).r;
+    float lap=0.0;
+    for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+        float weight=1.0-float(x==0&&y==0);
+        lap+=weight*(tap(id+ivec2(x,y)).r-.25);
+    }
+    float field=lap*.20;
+    float edge=abs(dFdx(state)+dFdy(state));
+    state+=.08*field*(.5+edge);
+    fragColor=vec4(clamp(state,0.,1.),0,0,1);
+}
+@@ display.frag
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+float field(vec2 p){
+    return .24+.47*smoothstep(.36,.66,cos(11.*p.x+4.*sin(4.*p.y)));
+}
+vec3 pigment(float h){return h<.30?mix(vec3(.038,.075,.102),vec3(.094,.396,.502),smoothstep(0.,.88,h)):h<.72?mix(vec3(.094,.396,.502),vec3(.455,.761,.737),smoothstep(.38,.66,h)):mix(vec3(.455,.761,.737),vec3(.949,.600,.153),smoothstep(.60,1.,h));}
+void main(){
+    vec2 p=gl_FragCoord.xy/u_resolution;float h=field(p);
+    fragColor=vec4(pigment(h),1.);
+}

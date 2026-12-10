@@ -1,0 +1,161 @@
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+
+out vec4 fragColor;
+
+const float CELL_SIZE = 0.115;
+const float TAU = 6.28318530718;
+const uint SEED = 0x53A97C21u;
+
+uint hashUint(uint x) {
+    x ^= x >> 16u;
+    x *= 0x7FEB352Du;
+    x ^= x >> 15u;
+    x *= 0x846CA68Bu;
+    return x ^ (x >> 16u);
+}
+
+float randomValue(ivec2 cell, uint stream) {
+    uint h = SEED;
+    h ^= hashUint(uint(cell.x) + 0x9E3779B9u);
+    h ^= hashUint(uint(cell.y) + 0x85EBCA6Bu);
+    h ^= hashUint(stream + 0xC2B2AE35u);
+    return float(hashUint(h) >> 8u) / 16777216.0;
+}
+
+vec3 srgbToLinear(vec3 c) {
+    return mix(
+        c / 12.92,
+        pow((c + 0.055) / 1.055, vec3(2.4)),
+        step(vec3(0.04045), c)
+    );
+}
+
+vec3 linearToSrgb(vec3 c) {
+    return mix(
+        c * 12.92,
+        1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055,
+        step(vec3(0.0031308), c)
+    );
+}
+
+mat2 rotation(float angle) {
+    float c = cos(angle);
+    float s = sin(angle);
+    return mat2(c, s, -s, c);
+}
+
+void main() {
+    vec2 resolution = max(u_resolution, vec2(1.0));
+    vec2 uv = gl_FragCoord.xy / resolution;
+    vec2 p = gl_FragCoord.xy / resolution.y;
+    vec4 background = texture(u_color, uv);
+
+    ivec2 currentCell = ivec2(floor(p / CELL_SIZE));
+
+    vec3 transmission = vec3(1.0);
+    float alphaTransmission = 1.0;
+
+    // Neighboring source cells preserve motion and glow across cell boundaries.
+    for (int y = -2; y <= 2; ++y) {
+        for (int x = -2; x <= 2; ++x) {
+            ivec2 cell = currentCell + ivec2(x, y);
+
+            float lifetime = mix(1.65, 3.15, randomValue(cell, 0u));
+            float restTime = mix(0.35, 1.55, randomValue(cell, 1u));
+            float period = lifetime + restTime;
+            float phase = randomValue(cell, 2u) * period;
+            float ageSeconds = mod(u_time + phase, period);
+            float age = clamp(ageSeconds / lifetime, 0.0, 1.0);
+
+            float aliveMask = 1.0 - step(lifetime, ageSeconds);
+            float fadeIn = smoothstep(0.0, 0.085, age);
+            float fadeOut = 1.0 - smoothstep(0.76, 1.0, age);
+            float envelope = aliveMask * fadeIn * fadeOut;
+
+            vec2 anchor = (vec2(cell) + vec2(
+                randomValue(cell, 3u),
+                randomValue(cell, 4u)
+            )) * CELL_SIZE;
+
+            // Equal gravity: the second flight has reduced duration and height.
+            const float firstFlight = 0.66;
+            const float secondFlight = 1.0 - firstFlight;
+            float height = mix(0.038, 0.078, randomValue(cell, 5u));
+            float bounce;
+            if (age < firstFlight) {
+                float t = age / firstFlight;
+                bounce = height * 4.0 * t * (1.0 - t);
+            } else {
+                float t = (age - firstFlight) / secondFlight;
+                float ratio = secondFlight / firstFlight;
+                bounce = height * ratio * ratio * 4.0 * t * (1.0 - t);
+            }
+
+            float drift = mix(-0.025, 0.025, randomValue(cell, 6u));
+            vec2 center = anchor + vec2(drift * age, bounce);
+
+            float angle = TAU * randomValue(cell, 7u)
+                        + age * mix(-2.5, 2.5, randomValue(cell, 8u));
+            float radius = mix(0.0045, 0.0105, randomValue(cell, 9u));
+            vec2 q = rotation(-angle) * (p - center);
+            q /= radius * vec2(0.72, 1.12);
+
+            vec2 aq = abs(q);
+            float manhattan = aq.x + aq.y;
+
+            // Chamfered diamond with an antialiased bevel.
+            float shapeDistance = max(manhattan, max(aq.x, aq.y) / 0.79);
+            float aa = max(fwidth(shapeDistance), 0.001);
+            float body = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, shapeDistance);
+            float interior = 1.0 - smoothstep(0.72 - aa, 0.86 + aa, shapeDistance);
+            float bevel = max(body - interior, 0.0);
+
+            float core = pow(max(1.0 - manhattan, 0.0), 1.8);
+            float innerLight = 0.34 + 0.66 * exp(-1.7 * manhattan);
+            float bevelLight = 0.42 + 0.38 * clamp(
+                dot(q / max(length(q), 0.001), normalize(vec2(-0.6, 0.8))),
+                0.0, 1.0
+            );
+
+            vec3 youngOuter = vec3(1.0, 0.49, 0.045);
+            vec3 oldOuter = vec3(0.75, 0.045, 0.006);
+            vec3 youngCore = vec3(1.0, 0.97, 0.66);
+            vec3 oldCore = vec3(1.0, 0.19, 0.018);
+            float cooling = smoothstep(0.08, 0.95, age);
+            vec3 outerColor = mix(youngOuter, oldOuter, cooling);
+            vec3 coreColor = mix(youngCore, oldCore, cooling);
+            vec3 shardColor = mix(outerColor, coreColor, core);
+
+            float brightness = mix(0.72, 1.0, randomValue(cell, 10u));
+            float surface = body * innerLight + bevel * bevelLight * 0.30;
+
+            // Finite-support halo also uses Manhattan distance.
+            float halo = exp(-2.8 * manhattan)
+                       * (1.0 - smoothstep(1.4, 2.4, manhattan));
+            vec3 light = envelope * brightness
+                       * (shardColor * surface + outerColor * halo * 0.09);
+
+            light = clamp(light, 0.0, 1.0);
+            transmission *= 1.0 - light;
+            alphaTransmission *= 1.0 - max(light.r, max(light.g, light.b));
+        }
+    }
+
+    vec3 baseLinear = srgbToLinear(clamp(background.rgb, 0.0, 1.0));
+    vec3 particleLight = 1.0 - transmission;
+
+    // Linear-light screen preserves the white ceiling of bright backgrounds.
+    vec3 resultLinear = baseLinear + (1.0 - baseLinear) * particleLight;
+    float resultAlpha = 1.0 - (1.0 - background.a) * alphaTransmission;
+
+    fragColor = vec4(linearToSrgb(resultLinear), resultAlpha);
+}

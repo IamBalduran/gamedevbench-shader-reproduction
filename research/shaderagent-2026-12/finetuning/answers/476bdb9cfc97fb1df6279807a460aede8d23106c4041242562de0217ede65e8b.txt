@@ -1,0 +1,61 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color;
+out vec4 fragColor;
+const vec3 LUMA=vec3(.2126,.7152,.0722);
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const int MAX_PARTICLES=128;
+struct Particle{vec2 pos;float age;float seed;vec2 velocity;vec2 angular;vec2 angularVelocity;vec2 acceleration;vec2 angularAcceleration;vec4 color;vec4 control;vec4 state;vec4 scratch;vec4 padding;};
+Particle globals[1];
+Particle global(){
+    return globals[0];
+}
+ivec2 at(int i){return ivec2(mod(i,128),i/128);}
+vec4 gather(sampler2D im,ivec2 k){return texelFetch(im,k<ivec2(0)?ivec2(0):k,0);}
+vec4 tap(sampler2D im,int i){return gather(im,at(i));}
+vec4 gatherArray(sampler2D im,ivec2 k,int i){return texelFetch(im,k<ivec2(0)?ivec2(0):k,0);}
+vec4 tapArray(sampler2D im,ivec2 i,int j){return gatherArray(im,at(i),j);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,int i){return texelFetch(im,k+d<ivec2(0)?ivec2(0):k+d,0);}
+vec4 tapArray(sampler2D im,ivec2 d,int i,int j){return gatherArray(im,at(i),d,j);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,int i){return texelFetch(im,k+d+e<ivec2(0)?ivec2(0):k+d+e,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,int i,int j){return gatherArray(im,at(i),d+e,j);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,int i){return texelFetch(im,k+d+e+f<ivec2(0)?ivec2(0):k+d+e+f,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,int i,int j){return gatherArray(im,at(i),d+e+f,j);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,int i){return texelFetch(im,k+d+e+f+g<ivec2(0)?ivec2(0):k+d+e+f+g,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,int i,int j){return gatherArray(im,at(i),d+e+f+g,j);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,int i){return texelFetch(im,k+d+e+f+g+h<ivec2(0)?ivec2(0):k+d+e+f+g+h,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,int i,int j){return gatherArray(im,at(i),d+e+f+g+h,j);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,int j){return texelFetch(im,k+d+e+f+g+h+i<ivec2(0)?ivec2(0):k+d+e+f+g+h+i,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,int j){return gatherArray(im,at(j),d+e+f+g+h+i,j);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,int k){return texelFetch(im,k+d+e+f+g+h+i+j<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,int k){return gatherArray(im,at(k),d+e+f+g+h+i+j,k);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,int m){return texelFetch(im,k+d+e+f+g+h+i+j+l<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,int m){return gatherArray(im,at(m),d+e+f+g+h+i+j+l,m);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,int o){return texelFetch(im,k+d+e+f+g+h+i+j+l+n<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,int o){return gatherArray(im,at(o),d+e+f+g+h+i+j+l+n,o);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,int q){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n+p,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,int q){return gatherArray(im,at(q),d+e+f+g+h+i+j+l+n+p,q);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,int s){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p+r<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n+p+r,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,int s){return gatherArray(im,at(s),d+e+f+g+h+i+j+l+n+p+r,s);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,int u){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p+r+t<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n+p+r+t,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,int u){return gatherArray(im,at(u),d+e+f+g+h+i+j+l+n+p+r+t,u);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,int w){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p+r+t+v<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n+p+r+t+v,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,int w){return gatherArray(im,at(w),d+e+f+g+h+i+j+l+n+p+r+t+v,w);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,int y){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p+r+t+v+x<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n+p+r+t+v+x,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,int y){return gatherArray(im,at(y),d+e+f+g+h+i+j+l+n+p+r+t+v+x,y);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,int a){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,int a){return gatherArray(im,at(a),d+e+f+g+h+i+j+l+n+p+r+t+v+x+z,a);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,ivec2 b,int c){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,ivec2 b,int c){return gatherArray(im,at(c),d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b,c);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,ivec2 b,ivec2 d,int e){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,ivec2 b,ivec2 d,int e){return gatherArray(im,at(e),d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d,e);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,ivec2 b,ivec2 d,ivec2 f,int g){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d+f<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d+f,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,ivec2 b,ivec2 d,ivec2 f,int g){return gatherArray(im,at(g),d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d+f,g);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,ivec2 b,ivec2 d,ivec2 f,ivec2 h,int i){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d+f+h<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d+f+h,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,ivec2 b,ivec2 d,ivec2 f,ivec2 h,int i){return gatherArray(im,at(i),d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d+f+h,i);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,ivec2 b,ivec2 d,ivec2 f,ivec2 h,ivec2 j,int k){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d+f+h+j<ivec2(0)?ivec2(0):k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d+f+h+j,0);}
+vec4 tapArray(sampler2D im,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,ivec2 b,ivec2 d,ivec2 f,ivec2 h,ivec2 j,int k){return gatherArray(im,at(k),d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d+f+h+j,k);}
+vec4 gatherArray(sampler2D im,ivec2 k,ivec2 d,ivec2 e,ivec2 f,ivec2 g,ivec2 h,ivec2 i,ivec2 j,ivec2 l,ivec2 n,ivec2 p,ivec2 r,ivec2 t,ivec2 v,ivec2 x,ivec2 z,ivec2 b,ivec2 d,ivec2 f,ivec2 h,ivec2 j,ivec2 l,int m){return texelFetch(im,k+d+e+f+g+h+i+j+l+n+p+r+t+v+x+z+b+d+f+h+j+l<ivec2(0)?ivec2(

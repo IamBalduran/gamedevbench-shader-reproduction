@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+  "split": "train",
+  "rows": 1600,
+  "train_npz_sha256": "539ea319cfb20826d83e00518459fdfe63c7fb83f4d18ea31bda147ebce0bd6b",
+  "train_ids_sha256": "87f745f1aa3e3533f43a0dbf39ece38f64e15c96d72fbb6318e6c5f4c2baf2e6",
+  "input_tokens": 2105707,
+  "supervised_tokens": 1143556,
+  "ignore_index": -100,
+  "eos_token_id": 151645,
+  "pad_token_id": 151643,
+  "truncations": 0,
+  "max_sequence_length": 7933,
+  "p95_sequence_length": 2268,
+  "holdout_overlaps": {
+    "smoke9": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "validation180": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "paired25": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "touch_release_public_demo": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "qwen_paired25_submissions": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "astra_paired25_submissions": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    },
+    "published_demo_negative": {
+      "id": 0,
+      "task_id": 0,
+      "family": 0,
+      "source_group": 0,
+      "prompt_sha256": 0,
+      "code_sha256": 0,
+      "normalized_code_sha256": 0
+    }
+  },
+  "tokenizer_sha256": {
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4"
+  },
+  "record_types": {
+    "contrast": 590,
+    "repair": 568,
+    "equivalent": 128,
+    "replay": 80,
+    "composition": 234
+  },
+  "repair_input_and_failed_turn_tokens_masked": 643529,
+  "train_jsonl_sha256": "2f26e2c7872fa1179fa73e8316f0da6108b960d7d6fde02ffff18295ff48254e"
+}

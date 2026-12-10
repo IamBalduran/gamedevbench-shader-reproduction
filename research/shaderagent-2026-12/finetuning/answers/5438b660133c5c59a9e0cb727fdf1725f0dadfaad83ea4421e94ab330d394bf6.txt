@@ -1,0 +1,153 @@
+@@ init.frag
+```glsl
+#version 300 es
+precision highp float;
+
+uniform vec2 u_resolution;
+
+out vec4 fragColor;
+
+float ellipseMask(vec2 p, vec2 center, vec2 radius)
+{
+    float d = length((p - center) / radius) - 1.0;
+    float aa = max(fwidth(d), 1e-5);
+    return 1.0 - smoothstep(-aa, aa, d);
+}
+
+void main()
+{
+    vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution)
+           / min(u_resolution.x, u_resolution.y);
+
+    float a = ellipseMask(p, vec2(-0.23, 0.09), vec2(0.12, 0.17));
+    float b = ellipseMask(p, vec2( 0.23,-0.09), vec2(0.14, 0.11));
+
+    // R：激发量；G：恢复变量。状态为线性浮点数据。
+    fragColor = vec4(max(a, b), 0.0, 0.0, 1.0);
+}
+```
+
+@@ step.frag
+```glsl
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+
+uniform vec2 u_resolution;
+uniform sampler2D u_buffer;
+uniform sampler2D u_depth;
+
+out vec4 fragColor;
+
+const float DEPTH_THRESHOLD = 0.015;
+
+float depthAt(ivec2 p)
+{
+    return texture(u_depth, (vec2(p) + 0.5) / u_resolution).r;
+}
+
+float neighborExcitation(
+    ivec2 p, ivec2 offset, ivec2 size,
+    float centerDepth, float centerExcitation)
+{
+    // 图像边缘同样采用零通量边界，不使用纹理的 repeat。
+    ivec2 q = p + offset;
+    if (any(lessThan(q, ivec2(0))) ||
+        any(greaterThanEqual(q, size)))
+        return centerExcitation;
+
+    // 深度跳变时读取中心状态，切断跨边界扩散。
+    if (abs(depthAt(q) - centerDepth) > DEPTH_THRESHOLD)
+        return centerExcitation;
+
+    return texelFetch(u_buffer, q, 0).r;
+}
+
+void main()
+{
+    ivec2 size = textureSize(u_buffer, 0);
+    ivec2 p = ivec2(gl_FragCoord.xy);
+
+    vec2 state = texelFetch(u_buffer, p, 0).rg;
+    float excitation = state.r;
+    float recovery = state.g;
+    float depth = depthAt(p);
+
+    // 网格间距取一个输出像素；四邻域离散拉普拉斯。
+    float lap =
+        neighborExcitation(p, ivec2(-1, 0), size, depth, excitation) +
+        neighborExcitation(p, ivec2( 1, 0), size, depth, excitation) +
+        neighborExcitation(p, ivec2( 0,-1), size, depth, excitation) +
+        neighborExcitation(p, ivec2( 0, 1), size, depth, excitation) -
+        4.0 * excitation;
+
+    // Barkley 激发膜：局部反应、激发量扩散、非扩散恢复变量。
+    // 固定模拟子步；不是一帧的实际秒数。
+    const float dt = 0.08;
+    const float diffusion = 1.4;
+    const float epsilon = 0.20;
+    const float a = 0.75;
+    const float b = 0.06;
+
+    float reaction = excitation * (1.0 - excitation)
+                   * (excitation - (recovery + b) / a) / epsilon;
+
+    // 显式 Euler，两项均使用本子步开始时的状态。
+    float nextExcitation = excitation + dt * (diffusion * lap + reaction);
+    float nextRecovery = recovery + dt * (excitation - recovery);
+
+    fragColor = vec4(nextExcitation, nextRecovery, 0.0, 1.0);
+}
+```
+
+@@ display.frag
+```glsl
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+
+uniform vec2 u_resolution;
+uniform sampler2D u_buffer;
+uniform sampler2D u_color;
+
+out vec4 fragColor;
+
+vec3 srgbToLinear(vec3 c)
+{
+    return mix(
+        c / 12.92,
+        pow((c + 0.055) / 1.055, vec3(2.4)),
+        step(vec3(0.04045), c)
+    );
+}
+
+vec3 linearToSrgb(vec3 c)
+{
+    c = max(c, vec3(0.0));
+    return mix(
+        12.92 * c,
+        1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+        step(vec3(0.0031308), c)
+    );
+}
+
+void main()
+{
+    vec2 uv = gl_FragCoord.xy / u_resolution;
+    vec4 base = texture(u_color, uv);
+    vec2 state = texelFetch(u_buffer, ivec2(gl_FragCoord.xy), 0).rg;
+
+    // 激发量作为瞬时染料浓度，恢复变量提供较淡的残留吸收。
+    float concentration = max(state.r, 0.0) + 0.25 * max(state.g, 0.0);
+    vec3 absorption = vec3(0.45, 1.70, 3.20);
+    vec3 transmittance = exp(-absorption * (1.8 * concentration));
+
+    // 在线性光空间做逐通道 Beer–Lambert 吸收，再编码为 sRGB。
+    vec3 result = srgbToLinear(base.rgb) * transmittance;
+
+    // 保留底图随空间变化的 alpha，不额外预乘。
+    fragColor = vec4(linearToSrgb(result), base.a);
+}
+```

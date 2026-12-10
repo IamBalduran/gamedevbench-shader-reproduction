@@ -1,0 +1,151 @@
+#version 300 es
+precision highp float;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+
+out vec4 fragColor;
+
+// ORM 打包：R = 环境遮蔽，G = 粗糙度，B = 金属度（0），A = 1。
+// 静态材质：有意不使用 u_time。
+
+float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+float noise2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+        mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+        mix(hash21(i + vec2(0.0, 1.0)),
+            hash21(i + vec2(1.0)), u.x),
+        u.y
+    );
+}
+
+float fbm(vec2 p) {
+    float sum = 0.0;
+    float amplitude = 0.5;
+    for (int i = 0; i < 4; ++i) {
+        sum += amplitude * noise2(p);
+        p = mat2(0.8, -0.6, 0.6, 0.8) * p * 2.03 + 13.7;
+        amplitude *= 0.5;
+    }
+    return sum;
+}
+
+float coverage(float d, float aa) {
+    return 1.0 - smoothstep(-aa, aa, d);
+}
+
+float strandHeight(float transverse, float radius) {
+    float x = clamp(transverse / radius, -1.0, 1.0);
+    return sqrt(max(0.0, 1.0 - x * x));
+}
+
+float twistGroove(float along, float transverse, float radius,
+                 float handedness, float pixelSize) {
+    float angle = asin(clamp(transverse / radius, -0.98, 0.98));
+    float phase = along * 112.0 + handedness * angle * 3.0;
+    float attenuation = 1.0 - smoothstep(0.65, 2.8, pixelSize * 112.0);
+    float wave = 0.5 + 0.5 * sin(phase);
+    return pow(wave, 7.0) * attenuation;
+}
+
+void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution)
+            / max(u_resolution.y, 1.0);
+
+    // 连续的 ±45° 斜纹坐标；纤维相位不随单元格重置。
+    vec2 p = vec2(uv.x + uv.y, uv.y - uv.x) * 0.70710678118 * 9.0;
+    float px = 9.0 / max(u_resolution.y, 1.0);
+    float aa = max(px * 0.85, 0.0005);
+
+    vec2 cell = floor(p + 0.5);
+    vec2 q = p - cell;
+
+    float grain = noise2(p * 92.0);
+    float coarse = fbm(p * 18.0);
+    float fineVisibility = 1.0 - smoothstep(0.3, 1.0, px * 92.0);
+    grain = mix(0.5, grain, fineVisibility);
+
+    float erosion = (coarse - 0.46) * 0.014
+                  + (grain - 0.5) * 0.010;
+
+    float nearCross = exp(-dot(q, q) * 65.0);
+    float radius = 0.063 + 0.013 * nearCross;
+    float bendX = 0.012 * sin(p.y * 6.2831853) * nearCross;
+    float bendY = 0.012 * sin(p.x * 6.2831853) * nearCross;
+
+    float tx = q.x - bendX;
+    float ty = q.y - bendY;
+    float dX = abs(tx) - radius + erosion;
+    float dY = abs(ty) - radius + erosion;
+
+    float mX = coverage(dX, aa);
+    float mY = coverage(dY, aa);
+    float hX = strandHeight(tx, radius);
+    float hY = strandHeight(ty, radius);
+
+    float gX = twistGroove(p.y, tx, radius, 1.0, px);
+    float gY = twistGroove(p.x, ty, radius, -1.0, px);
+
+    // 交点的椭圆绳结，配合中央束紧带形成绕结结构。
+    vec2 k = mat2(0.9238795, -0.3826834,
+                  0.3826834, 0.9238795) * q;
+    vec2 ellipse = k / vec2(0.137, 0.102);
+    float loopDistance = (length(ellipse) - 1.0) * 0.102;
+    float knotRadius = 0.039;
+    float dLoop = abs(loopDistance) - knotRadius + erosion * 0.7;
+    float mLoop = coverage(dLoop, aa);
+    float hLoop = strandHeight(loopDistance, knotRadius);
+
+    float dBand = max(abs(k.x) - 0.046, abs(k.y) - 0.116);
+    dBand += erosion * 0.55;
+    float mBand = coverage(dBand, aa);
+    float hBand = strandHeight(k.x, 0.047);
+
+    float parity = mod(cell.x + cell.y, 2.0);
+    float topMask = mix(mX, mY, parity);
+    float bottomMask = mix(mY, mX, parity);
+    float topHeight = mix(hX, hY, parity);
+    float bottomHeight = mix(hY, hX, parity);
+    float topGroove = mix(gX, gY, parity);
+    float bottomGroove = mix(gY, gX, parity);
+
+    float contact = exp(-abs(mix(tx, ty, parity)) / 0.105);
+    float aoBottom = 0.53 + 0.44 * bottomHeight
+                   - 0.16 * bottomGroove - 0.26 * contact * nearCross;
+    float aoTop = 0.58 + 0.40 * topHeight - 0.16 * topGroove;
+
+    float ao = mix(0.20, aoBottom, bottomMask);
+    ao = mix(ao, aoTop, topMask);
+
+    float loopGroove = 0.5 + 0.5 * sin(k.y * 150.0 + k.x * 85.0);
+    loopGroove = pow(loopGroove, 6.0)
+               * (1.0 - smoothstep(0.5, 2.0, px * 160.0));
+    ao = mix(ao, 0.59 + 0.37 * hLoop - 0.14 * loopGroove, mLoop);
+
+    float bandGroove = twistGroove(k.y, k.x, 0.047, 1.0, px);
+    ao = mix(ao, 0.62 + 0.36 * hBand - 0.15 * bandGroove, mBand);
+
+    float material = max(max(mX, mY), max(mLoop, mBand));
+    float pits = smoothstep(0.68, 0.88, grain)
+               * smoothstep(0.38, 0.65, coarse);
+    ao -= material * (pits * 0.30 + 0.035 * (1.0 - grain));
+
+    float roughness = 0.79 + 0.13 * coarse
+                    + 0.065 * (grain - 0.5) + 0.11 * pits;
+    float groove = mix(bottomGroove, topGroove, topMask);
+    roughness += 0.035 * groove;
+    roughness = mix(0.98, roughness, material);
+
+    // 数据纹理直接输出线性通道，不施加光照、色调映射或 gamma。
+    fragColor = vec4(clamp(ao, 0.0, 1.0),
+                     clamp(roughness, 0.0, 1.0),
+                     0.0, 1.0);
+}

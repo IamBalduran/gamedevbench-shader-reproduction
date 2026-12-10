@@ -1,0 +1,68 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x+q.y)*q.z);
+}
+
+float noise2(vec2 p) {
+    vec2 i=floor(p), f=fract(p), t=f*f*(3.0-2.0*f);
+    return mix(mix(hash21(i),hash21(i+vec2(1,0)),t.x),
+               mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),t.x),t.y);
+}
+
+mat2 turn(float a) {
+    float c=cos(a),s=sin(a);
+    return mat2(c,s,-s,c);
+}
+
+float fbm4(vec2 p) {
+    float v=0.0;
+    float amplitude=.54;
+    mat2 r=turn(.61);
+    for (int i=0;i<4;i++) {
+        v+=amplitude*noise2(p);
+        p=r*p*2.03+vec2(13.4,8.1);
+        amplitude*=.46;
+    }
+    return v;
+}
+
+float band(float d,float width) {
+    float a=max(fwidth(d)*.7,.001);
+    return 1.-smoothstep(max(0.,width-a),width+a,abs(d));
+}
+
+float pattern(vec2 p) {
+vec2 f=fract(p*9.);
+vec2 wide=1.-smoothstep(vec2(.11),vec2(.11+.06),abs(f-.42));
+float seam=1.-smoothstep(.06,.18,abs(f.x-f.y));
+float rope=wide.x*wide.y*(band(f.x-.42,.07)+band(f.y-.42,.07))*seam;
+float knot=wide.x*wide.y*seam*(1.-smoothstep(.12,.64,length(f-vec2(.42,.42))));
+return max(rope,knot);
+}
+
+void main() {
+    vec2 v=(2.*gl_FragCoord.xy-u_resolution)/max(u_resolution.y,1.);
+    float area=1.;
+    
+    vec2 p=turn(.34)*(v*vec2(1.12,.82));
+    p*=.55;
+    
+    float a=clamp(pattern(p),0.,1.);
+    float grain=fbm4(14.*p+vec2(3.9,7.2))+.17*noise2(61.*p);
+    float chip=smoothstep(.37,.67,grain-.21*a);
+    float h=a*(1.-.79*chip);
+    h=clamp(h,0.,1.);
+    
+    float pit=1.-smoothstep(.10,.64,h);
+    float ao=1.-.62*pit;
+    float rough=clamp(.84-.58*h+.08*min(1.,4.*fwidth(h)),.1,1.);
+    float metal=smoothstep(.56,.74,h);
+    fragColor=vec4(mix(vec3(1.,.86,0.),vec3(ao,rough,metal),area),1.);
+}

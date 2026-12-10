@@ -1,0 +1,42 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec2 SUN=vec2(.70,.70);
+const vec2 SUN_BEAM=vec2(-.40,.65);
+float field(vec2 p){
+    vec2 q=mat2(.94,-.34,.34,.94)*p*vec2(4.7,4.4)+vec2(-.12,-.14);
+    float strand=exp(-130.*abs(q.y-.10));
+    return .18+.22*exp(-11.*q.x)+.38*exp(-30.*q.x)+.32*strand*(.34+q.y);
+}
+vec2 gradient(vec2 p){return vec2(dFdx(field(p)),dFdy(field(p)));}
+float density(vec2 p, vec2 uv, float t){return smoothstep(.16,.82,field(p));}
+vec3 lowTint(float d){float h=mix(.10,.64,d);return pow(mix(vec3(.11,.17,.21),vec3(.82,.91,.94),h),vec3(1.45));}
+vec3 sky(vec2 uv, float y, float t){float sunD=length((uv-vec2(.12,.06))*vec2(u_resolution)/u_resolution.y);float beam=pow(1.-smoothstep(.11,.23,sunD),4.);return mix(vec3(.045,.075,.105),vec3(.70,.76,.81),smoothstep(-.06,.10,y))+vec3(1.)*.3*beam;}
+vec3 cloud(vec2 p, vec2 uv, float t, float d){
+    vec2 g=gradient(p-vec2(.001,.002));float edge=.5+.5*cos(10.*d-7.*exp(-9.*dot(g,g)));
+    float spec=exp(-65.*dot(g,g))*smoothstep(0.,.3,d);
+    return mix(vec3(.79,.86,.91),vec3(.99,.93,.81),edge)+spec*vec3(.35,.38,.48);
+}
+vec3 ground(vec2 uv, vec2 p, float t){
+    float city=0.;float block=floor(p.x*13.)+.5;float d=floor(p.y*19.)/19.;for(int i=-1;i<=1;i++){float k=block+i;city+=exp(-32.*abs(d-(.13+.11*float(i))));}city=clamp(city,0.,1.);
+    vec3 roof=mix(vec3(.14,.17,.21),vec3(.66,.51,.32),smoothstep(0.,.49,city));
+    float windows=exp(-9.*p.y)*(.14+.40*mod(floor(p.x*14.),2.));
+    return mix(vec3(.10,.11,.11),roof,1.-.80*windows);
+}
+vec3 color(vec2 p, vec2 uv, float t){
+    float d=density(p,uv,t);
+    vec3 background=sky(uv,p.y,t);
+    vec3 cloud=cloud(p,uv,t,d);
+    return mix(background,cloud,.80*d);
+}
+void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution;
+    float t=u_time;
+    vec2 p=plane(ivec2(gl_FragCoord.xy));
+    fragColor=vec4(color(p,uv,t),1.);
+}

@@ -1,0 +1,211 @@
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color;
+uniform sampler2D u_depth;
+uniform sampler2D u_normal;
+uniform sampler2D u_aux;
+
+out vec4 fragColor;
+
+const float PI = 3.141592653589793;
+const vec2 HALF_SIZE = vec2(2.15, 1.35);
+const float HALF_THICKNESS = 0.055;
+
+vec3 srgbToLinear(vec3 c) {
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)),
+               step(vec3(0.04045), c));
+}
+
+vec3 linearToSrgb(vec3 c) {
+    c = max(c, vec3(0.0));
+    return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+               step(vec3(0.0031308), c));
+}
+
+// Continuous bend and its analytic partial derivative.
+float bend(float x) {
+    return 0.31 * sin(1.70 * x) + 0.105 * sin(3.40 * x);
+}
+
+float bendDerivative(float x) {
+    return 0.527 * cos(1.70 * x) + 0.357 * cos(3.40 * x);
+}
+
+// Arc-length material coordinate prevents stretching along the bend.
+float materialArc(float x) {
+    float sum = 0.0;
+    for (int i = 0; i < 20; ++i) {
+        float t = x * (float(i) + 0.5) / 20.0;
+        float d = bendDerivative(t);
+        sum += sqrt(1.0 + d * d);
+    }
+    return x * sum / 20.0;
+}
+
+float couponDistance(vec3 p) {
+    vec3 q = vec3(abs(p.xy) - HALF_SIZE,
+                  abs(p.z - bend(p.x)) - HALF_THICKNESS);
+    // Conservative distance bound for the warped slab.
+    return (length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0))
+           / 1.55;
+}
+
+// Two crossing families of cuts. Each diamond has a genuinely flat
+// central contact face, a bevel, and a recessed groove floor.
+float knurlHeight(vec2 uv) {
+    vec2 diagonal = vec2(uv.x + uv.y, uv.x - uv.y) * 3.55;
+    vec2 distanceToCut = abs(fract(diagonal + 0.5) - 0.5);
+    vec2 ramps = clamp((distanceToCut - 0.065) / 0.245, 0.0, 1.0);
+    return min(ramps.x, ramps.y);
+}
+
+float microRelief(vec2 uv) {
+    float h = knurlHeight(uv);
+    float grain = sin(uv.x * 171.0 + sin(uv.y * 49.0))
+                * sin(uv.y * 149.0 + uv.x * 17.0);
+    return 0.026 * h + 0.00013 * grain * (1.0 - 0.55 * h);
+}
+
+float smithLambda(vec3 w, vec3 N, vec3 T, vec3 B,
+                  float ax, float ay) {
+    float wn = max(abs(dot(w, N)), 0.0001);
+    vec2 wt = vec2(ax * dot(w, T), ay * dot(w, B));
+    return 0.5 * (sqrt(1.0 + dot(wt, wt) / (wn * wn)) - 1.0);
+}
+
+vec3 metalLight(vec3 V, vec3 L, vec3 N, vec3 T, vec3 B,
+                vec3 f0, float ax, float ay, vec3 radiance) {
+    float nl = max(dot(N, L), 0.0);
+    float nv = max(dot(N, V), 0.0);
+    if (nl <= 0.0 || nv <= 0.0) return vec3(0.0);
+
+    vec3 H = normalize(V + L);
+    float ht = dot(H, T) / ax;
+    float hb = dot(H, B) / ay;
+    float hn = max(dot(H, N), 0.0);
+    float q = ht * ht + hb * hb + hn * hn;
+    float D = 1.0 / max(PI * ax * ay * q * q, 0.000001);
+    float G = 1.0 / (1.0 + smithLambda(V, N, T, B, ax, ay)
+                        + smithLambda(L, N, T, B, ax, ay));
+    vec3 F = f0 + (1.0 - f0) *
+             pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0);
+    return radiance * F * D * G / max(4.0 * nv, 0.0001);
+}
+
+vec3 environment(vec3 r) {
+    vec3 c = mix(vec3(0.045), vec3(0.23),
+                 smoothstep(-0.45, 0.9, r.z));
+    float strip = exp(-pow((r.x + 0.25) / 0.30, 2.0)
+                     -pow((r.z - 0.72) / 0.20, 2.0));
+    return c + vec3(0.65) * strip;
+}
+
+void main() {
+    vec2 screen = (2.0 * gl_FragCoord.xy - u_resolution)
+                  / max(u_resolution.y, 1.0);
+
+    float orbit = 0.09 * sin(u_time * 0.20);
+    vec3 ro = vec3(3.0 + orbit, -4.7, 5.1);
+    vec3 target = vec3(0.0, 0.0, 0.0);
+    vec3 forward = normalize(target - ro);
+    vec3 right = normalize(cross(forward, vec3(0.0, 0.0, 1.0)));
+    vec3 up = cross(right, forward);
+    vec3 rd = normalize(forward * 2.15 + right * screen.x
+                        + up * screen.y);
+
+    vec3 color = vec3(0.026) *
+                 (1.0 - 0.22 * smoothstep(0.0, 1.8, length(screen)));
+
+    float t = 0.0;
+    bool hit = false;
+    for (int i = 0; i < 144; ++i) {
+        vec3 p = ro + rd * t;
+        float d = couponDistance(p);
+        if (d < 0.00035) {
+            hit = true;
+            break;
+        }
+        t += max(d * 0.90, 0.0001);
+        if (t > 18.0) break;
+    }
+
+    if (hit) {
+        vec3 p = ro + rd * t;
+        float slope = bendDerivative(p.x);
+
+        // Surface partials: dP/dx = (1,0,slope), dP/dy = (0,1,0).
+        vec3 tangent = normalize(vec3(1.0, 0.0, slope));
+        vec3 bitangent = vec3(0.0, 1.0, 0.0);
+        vec3 normal = normalize(cross(tangent, bitangent));
+
+        vec3 faceDistances = vec3(abs(p.xy) - HALF_SIZE,
+                                 abs(p.z - bend(p.x)) - HALF_THICKNESS);
+        bool topFace = faceDistances.z >= max(faceDistances.x,
+                                             faceDistances.y);
+        bool upperFace = p.z >= bend(p.x);
+        if (!topFace) {
+            normal = faceDistances.x > faceDistances.y
+                   ? vec3(sign(p.x), 0.0, 0.0)
+                   : vec3(0.0, sign(p.y), 0.0);
+            tangent = normalize(cross(vec3(0.0, 0.0, 1.0), normal));
+            bitangent = cross(normal, tangent);
+        } else if (!upperFace) {
+            normal = -normal;
+            bitangent = -bitangent;
+        }
+
+        vec2 uv = vec2(materialArc(p.x), p.y);
+        float h = knurlHeight(uv);
+        float patterned = topFace && upperFace ? 1.0 : 0.0;
+        float e = 0.0007;
+        vec2 dh = vec2(
+            microRelief(uv + vec2(e, 0.0)) -
+            microRelief(uv - vec2(e, 0.0)),
+            microRelief(uv + vec2(0.0, e)) -
+            microRelief(uv - vec2(0.0, e))
+        ) / (2.0 * e);
+
+        normal = normalize(normal - patterned *
+                           (dh.x * tangent + dh.y * bitangent));
+        tangent = normalize(tangent - normal * dot(normal, tangent));
+        bitangent = normalize(cross(normal, tangent));
+
+        vec3 lowBrass = srgbToLinear(vec3(0.25, 0.18, 0.062));
+        vec3 highBrass = srgbToLinear(vec3(0.86, 0.66, 0.28));
+        float alloyPattern = mix(0.57, 0.32 + 0.60 * h, patterned);
+        vec3 f0 = mix(lowBrass, highBrass, alloyPattern);
+
+        // Mild burnishing only: raised faces retain finite roughness,
+        // while recessed raw brass remains substantially rougher.
+        float polish = smoothstep(0.50, 1.0, h) * patterned;
+        float roughness = mix(0.53, 0.36, polish);
+        float alpha = roughness * roughness;
+        float ax = alpha * 1.55;
+        float ay = alpha * 0.66;
+        vec3 V = normalize(ro - p);
+
+        color = metalLight(V, normalize(vec3(-0.5, -1.4, 3.0)),
+                           normal, tangent, bitangent, f0, ax, ay,
+                           vec3(5.2));
+        color += metalLight(V, normalize(vec3(2.8, 0.8, 2.2)),
+                            normal, tangent, bitangent, f0, ax, ay,
+                            vec3(3.4));
+        color += metalLight(V, normalize(vec3(-2.0, 2.0, 0.9)),
+                            normal, tangent, bitangent, f0, ax, ay,
+                            vec3(1.8));
+
+        float nv = max(dot(normal, V), 0.0);
+        vec3 fresnel = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0);
+        float cavity = mix(1.0, 0.65 + 0.35 * h, patterned);
+        color += environment(reflect(-V, normal)) * fresnel
+                 * cavity * 0.70;
+        color *= mix(1.0, 0.83 + 0.17 * h, patterned);
+    }
+
+    color = color / (1.0 + color);
+    fragColor = vec4(linearToSrgb(color), 1.0);
+}

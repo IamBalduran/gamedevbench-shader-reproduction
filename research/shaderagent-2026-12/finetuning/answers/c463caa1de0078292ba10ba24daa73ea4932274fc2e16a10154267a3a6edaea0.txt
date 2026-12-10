@@ -1,0 +1,29 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec2 uv=gl_FragCoord.xy/u_resolution;
+float field(vec2 p){
+    vec2 q=p*4.4;vec2 slot=abs(q)-vec2(.33,.14);float d=max(slot.y,slot.x*vec2(.76,.83));
+    float face=length(vec2(sin(6.1*p.x+.17*sin(p.y)),cos(4.4*p.y)-.10*cos(p.x)));
+    return .11+.08*cos(80.*p.y+9.*p.x)+.32*exp(-60.*d)+.16*exp(-35.*abs(face-.108))+.06*cos(104.*p.y-28.*p.x);
+}
+vec3 pigment(float h){float l=mix(.10,.44,h);return mix(vec3(l),vec3(.50,.32,.11),exp(-4.*h))*(1.-.30*h);}
+vec3 shade(vec2 p,vec2 g){float h=clamp(field(p),0.,1.);
+    vec3 pigment=pigment(h);
+    float metal=.85;.18+.42*p.y;
+    vec3 T=normalize(vec3(g*1.8,.45)),N=normalize(vec3(-.22*g.x,-.22*g.y,sqrt(max(1.-.09*T.x*T.x,.001))));
+    vec3 L=normalize(vec2(.65*cos(u_time*.4),.55)),H=normalize(T+L);
+    float d=max(clamp(dot(N,L),0.,1.),.03);vec3 spec=mix(vec3(.04),p+vec3(.88),metal)*pow(d,9.);
+    return clamp(pigment*(.24+.83*d)+spec,0.,1.);
+}
+
+void main(){
+    vec2 p=plane(ivec2(gl_FragCoord.xy));
+    vec2 g=vec2(dFdx(field(p)),dFdy(field(p)));
+    fragColor=vec4(shade(p,g),1.);
+}

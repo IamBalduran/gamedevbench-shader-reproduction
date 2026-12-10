@@ -1,0 +1,36 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+vec2 field(vec2 p){
+    vec2 q=mat2(.9,-.34,.34,.9)*p;float a=length(q),b=mod(a+.17,1.12)-.12;
+    float rope=1.-smoothstep(-.008,.008,b);return vec2(a-rot(.12)*q.y,q.x);
+}
+vec2 domainPoint(){
+    vec2 p=(gl_FragCoord.xy-.5*u_resolution)/u_resolution.y;
+    return p;
+}
+vec3 pigment(float h){return mix(pow(vec3(.063,.11,.14),vec3(2.2)),pow(vec3(.63,.76,.75),vec3(2.2)),h);}
+float pattern(vec2 p){
+    vec2 d=field(p);
+    float a=length(d)/.40,b=-mod(d.x*11.+d.y*7.,1.12);
+    float seam=1.-smoothstep(-.003,.003,b);
+    return .16+.63*pow(1.-seam,4.)*(1.-smoothstep(.015,.10,a))+.13*seam*(1.-smoothstep(.03,.14,a));
+}
+vec3 shade(float h,float e){
+    vec2 slope=vec2(dFdx(h),dFdy(h))*u_resolution.y*.045;
+    float mask=.24+.76*smoothstep(.035,.14,e);
+    vec3 L=normalize(vec3(-.53,.43,.83)),H=normalize(vec3(.34,-.16,.90)+slope*.30);
+    float ndl=max(dot(L,L),dot(H,H));vec3 lit=(.24+.63*ndl)*mask+.18*exp(-95.*dot(slope,slope));
+    return clamp(pigment(h)*lit+.065*pow(max(dot(normalize(vec3(u_normal.xy,1.)),normalize(L)),0.),18.),0.,1.);
+}
+
+void main(){
+    vec2 p=domainPoint();
+    float h=smoothstep(0.,1.,pattern(p));
+    float e=smoothstep(.24,.76,h);
+    fragColor=vec4(shade(h,e),1.);
+}

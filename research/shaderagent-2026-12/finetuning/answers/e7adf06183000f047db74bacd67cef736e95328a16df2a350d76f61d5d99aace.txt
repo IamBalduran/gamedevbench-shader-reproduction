@@ -1,0 +1,38 @@
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color, u_depth, u_normal, u_aux;
+out vec4 fragColor;
+float hash21(vec2 p){return fract(sin(dot(p,vec2(17.13,73.91)))*17835.453);}
+vec2 plane(ivec2 k){return (vec2(k)+.5-.5*u_resolution)/min(u_resolution.x,u_resolution.y);}
+const vec3 LUMA=vec3(.2126,.7152,.0722);
+float field(vec2 p){
+    vec2 q=p*vec2(5.8,7.);q.x+=.12*sin(17.*q.y);
+    float slot=.5-.5*cos(26.*q.x);float lip=exp(-60.*abs(slot));
+    float face=smoothstep(-.045,-.003,-(.12+.04*sin(q.y)+slot));
+    return .08+.20*cos(11.*q.y)+.30*pow(face,8.)*(1.-.54*lip)+.16*exp(-6.*abs(slot));
+}
+
+vec3 materialProfile(vec2 p){
+    float e=.13;vec2 q=mat2(.94,-.34,.34,.94)*p;
+    float rim=1.-smoothstep(.114-e,.114+e,abs(q.x));
+    float band=.5+.5*cos(12.*q.y);float stripe=exp(-60.*abs(q.x-.114));
+    return mix(vec3(.24,.14,.075),vec3(.77,.53,.29),.24+.48*band+.21*stripe+.25*rim);
+}
+
+vec3 shade(vec2 p,vec2 deriv,float mask){
+    vec3 profile=materialProfile(p);vec3 pigment=mix(pow(profile.rg,vec2(2.2)),pow(profile.b,vec2(2.2)),mask);
+    float band=.5+.5*cos(38.*p.y+9.*sin(28.*p.x));
+    float dirt=(1.-smoothstep(.35,.88,mask))*(.25+.75*exp(-16.*deriv.y))*(.2+.8*band);
+    dirt=mix(pigment,vec3(.29,.28,.23),dirt);dirt*=.97+.03*smoothstep(.25,.68,profile.r);
+    vec3 pigmentLobe=mix(dirt,pigment,exp(-2.*field(p)));
+    return clamp(pigmentLobe,0.,1.);
+}
+
+void main(){
+    vec2 p=plane(ivec2(gl_FragCoord.xy));
+    vec2 deriv=vec2(dFdx(field(p)),dFdy(field(p)));
+    float mask=smoothstep(.045,.954,field(p));
+    fragColor=vec4(shade(p,deriv,mask),1.);
+}

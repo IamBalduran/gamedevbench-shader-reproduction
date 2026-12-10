@@ -1,0 +1,54 @@
+ ```glsl
+#version 300 es
+precision mediump float;
+
+out vec4 fragColor;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform vec4 u_color;
+uniform vec4 u_depth;
+uniform vec3 u_normal;
+uniform vec4 u_aux;
+
+vec3 linearToSRGB(vec3 linear) {
+    return linear < vec3(0.04045) ? linear / vec3(12.92) : pow((linear + vec3(0.055)) / vec3(1.055), vec3(2.4));
+}
+
+vec3 sRGBToLinear(vec3 srgb) {
+    return srgb < vec3(0.04045) ? srgb * vec3(12.92) : pow(srgb, vec3(2.4)) * vec3(1.055) - vec3(0.055);
+}
+
+float perceptualBrightness(vec3 color) {
+    return 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+}
+
+void main() {
+    vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+    vec3 color = sRGBToLinear(u_color.rgb);
+    float alpha = u_color.a;
+
+    vec3 direction = normalize(vec3(uv * 2.0 - 1.0, u_depth.r));
+    vec3 normal = normalize(u_normal.rgb * 2.0 - 1.0);
+    float dotProduct = dot(direction, normal);
+
+    vec3 result = vec3(0.0);
+    float totalWeight = 0.0;
+
+    for (int i = 0; i < 6; i++) {
+        float angle = float(i) * 6.28318530718 / 6.0;
+        vec3 sampleDirection = vec3(cos(angle), sin(angle), 0.0);
+        vec3 sampleColor = texture(u_color, uv + sampleDirection * 0.01).rgb;
+        float sampleAlpha = texture(u_color, uv + sampleDirection * 0.01).a;
+        float sampleBrightness = perceptualBrightness(sampleColor);
+        float weight = exp(-sampleBrightness * dotProduct * 0.1);
+        result += sampleColor * weight * sampleAlpha;
+        totalWeight += weight * sampleAlpha;
+    }
+
+    result /= totalWeight;
+    result = linearToSRGB(result);
+
+    fragColor = vec4(result, alpha);
+}
+```

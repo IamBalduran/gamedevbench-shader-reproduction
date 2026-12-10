@@ -1,0 +1,762 @@
+{
+  "counts": {
+    "r1": {
+      "partial": 9,
+      "unrendered": 7,
+      "pass": 6,
+      "fail": 3
+    },
+    "remix": {
+      "unrendered": 19,
+      "fail": 5,
+      "partial": 1
+    },
+    "r3": {
+      "partial": 8,
+      "unrendered": 5,
+      "fail": 4,
+      "pass": 8
+    }
+  },
+  "rows": {
+    "surf-m-knurled-brass-ripple-stock-anisotropic": {
+      "r1": {
+        "id": "surf-m-knurled-brass-ripple-stock-anisotropic",
+        "round": 0,
+        "answer_sha256": "f81cda17be2d25abcdb064256c55f71f112b822160c1c1a09cf3d0766dbc4467",
+        "rendered": true,
+        "identity": "surf-m-knurled-brass-ripple-stock-anisotropic:48feffcb8eb31a26fc1c36df451135b9d58f2a922ea9ad87352785c962ce33ee",
+        "verdict": "partial",
+        "observation": "金黄色试片上有方向性高光和细槽，但主要是一组短斜纹，双向槽构成的菱形不清楚。",
+        "code": "F01"
+      },
+      "remix": {
+        "id": "surf-m-knurled-brass-ripple-stock-anisotropic",
+        "round": 0,
+        "answer_sha256": "54cad292aed6efd33ebbca2cee208dc15a9da6de8885658927422e19218d2ebe",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "surf-m-knurled-brass-ripple-stock-anisotropic",
+        "round": 0,
+        "answer_sha256": "959d95be2609e62ad3364d053ead5f5f11a9c5dbc01684d5a24ffa92490bf5b5",
+        "rendered": true,
+        "identity": "surf-m-knurled-brass-ripple-stock-anisotropic:45531776156a57e6035efe39be686eec65bcca8c1dd203cab90c781b65378b79",
+        "verdict": "partial",
+        "observation": "金属试片和纵向亮区可辨，纹路呈单向排列的细斜点，未形成清楚的双向菱形。",
+        "code": "F21"
+      }
+    },
+    "surf-t-fishnet-flow-relief-etched": {
+      "r1": {
+        "id": "surf-t-fishnet-flow-relief-etched",
+        "round": 0,
+        "answer_sha256": "35afb3167402822592b66802a8e9e6a0ca76d1a5423347705828429ed448b315",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "remix": {
+        "id": "surf-t-fishnet-flow-relief-etched",
+        "round": 0,
+        "answer_sha256": "cbd940249d90b25767f4a810899331209ad0ddde2aa83a4374d610bbcd47937c",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "surf-t-fishnet-flow-relief-etched",
+        "round": 0,
+        "answer_sha256": "da15cb3cb0c2c832c69e20ad589ac75d2d94fe52a6fb0f3159844b2b472144c7",
+        "rendered": true,
+        "identity": "surf-t-fishnet-flow-relief-etched:d74151bd9f6866cd6f8755ea3169c7e9c0e40c5f7d3bffb1938584c7390f0025",
+        "verdict": "partial",
+        "observation": "蓝灰色明暗压印和交叠网带清楚，纹理向另一帧变化，但斜交结点不呈清楚的圆结。",
+        "code": "F13"
+      }
+    },
+    "mesh-corrugated-weft-enamel-normalmap-rim": {
+      "r1": {
+        "id": "mesh-corrugated-weft-enamel-normalmap-rim",
+        "round": 0,
+        "answer_sha256": "e1a0e0b50928a02e1ffb48ceb7f7468a351541657341bcf87a87c2415e6c9a5a",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "remix": {
+        "id": "mesh-corrugated-weft-enamel-normalmap-rim",
+        "round": 0,
+        "answer_sha256": "a18a0569beee93455c17ef00175b3f2b0c46f551cc630ca52f6165796907e31f",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "mesh-corrugated-weft-enamel-normalmap-rim",
+        "round": 0,
+        "answer_sha256": "df3b811960fbcfee6110d72f9e619611118177af78aba9478cae04c9273bdd8f",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      }
+    },
+    "grid-excitable-periodic-cell_ports-contours": {
+      "r1": {
+        "id": "grid-excitable-periodic-cell_ports-contours",
+        "round": 0,
+        "answer_sha256": "b011f8a680c8a6a9836cd51f39436f19b94aa840d57c04f4133b4ed7ab9d2250",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "remix": {
+        "id": "grid-excitable-periodic-cell_ports-contours",
+        "round": 0,
+        "answer_sha256": "9d675eb35a1fb7015026d31063374e130fd100bf52cbbe089f67b2327b208c42",
+        "rendered": true,
+        "identity": "grid-excitable-periodic-cell_ports-contours:d1e20c0683a0bba906c0db5316ffeac68057fbc20f8887974836cb2c598c2d61",
+        "verdict": "fail",
+        "observation": "输出为宽幅黄绿色竖条和深色方格，没有偏心种子与闭合的反应等值线。",
+        "code": "F25"
+      },
+      "r3": {
+        "id": "grid-excitable-periodic-cell_ports-contours",
+        "round": 0,
+        "answer_sha256": "fcf33ef3a1dbf83122b2d282096bd7319217d6af1e484a4a8c4f1151aae038b8",
+        "rendered": true,
+        "identity": "grid-excitable-periodic-cell_ports-contours:88df8ccb67436fcecd573d44de40cf39c76d7fa5cadd71d6c2a5feba96c67b7e",
+        "verdict": "partial",
+        "observation": "有分散的连续圆形种子轮廓，但多数只有同样的单层空圈，中间和外缘缺少分层等值带。",
+        "code": "F20"
+      }
+    },
+    "screen-hud-crescent-radar-sector-singleton-halo-stroke": {
+      "r1": {
+        "id": "screen-hud-crescent-radar-sector-singleton-halo-stroke",
+        "round": 0,
+        "answer_sha256": "cc4f45848ef79db0d7b78d18a4375cbf33f31aa4c27472af55fa2893f815ff42",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "remix": {
+        "id": "screen-hud-crescent-radar-sector-singleton-halo-stroke",
+        "round": 0,
+        "answer_sha256": "df3e1064d01c9021c05480e81b6ed0df775cc21806778ad77e77b7f7ed6c7da1",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "screen-hud-crescent-radar-sector-singleton-halo-stroke",
+        "round": 0,
+        "answer_sha256": "4e7ffecea35a9d62687b5efcdeb2139b6e28aff32d210571c6387eac36611112",
+        "rendered": true,
+        "identity": "screen-hud-crescent-radar-sector-singleton-halo-stroke:bb30b36c539b1f970ace1ea083bf1125d0f149c48ff83a510386dc5f4d27c40c",
+        "verdict": "fail",
+        "observation": "只出现一个空心整圆，两帧均没有弯月内凹、绿色扫线与局部余辉。",
+        "code": "F03"
+      }
+    },
+    "scene-particles-bounce-hollow-sparkle-over": {
+      "r1": {
+        "id": "scene-particles-bounce-hollow-sparkle-over",
+        "round": 0,
+        "answer_sha256": "cc6bdae3ccf3fcb57397681ea74e262d4459c23fe2be2c50e8f3ce22d85bf067",
+        "rendered": true,
+        "identity": "scene-particles-bounce-hollow-sparkle-over:66147211ed6f2e1e30d291557da7eeb8baddcc05dff843fc2834cd4d5279e8c8",
+        "verdict": "pass",
+        "observation": "两帧均在彩色场景上显示大批中心透明的小光环，环线亮度和布点随帧变化。",
+        "code": "F12"
+      },
+      "remix": {
+        "id": "scene-particles-bounce-hollow-sparkle-over",
+        "round": 0,
+        "answer_sha256": "abb68df515ad2e4a9247259b31d90d6b587e888ed2a1e675cf432c7edb704314",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "scene-particles-bounce-hollow-sparkle-over",
+        "round": 0,
+        "answer_sha256": "a533414c7060f2da4769882b8d645f145696e331e4029eaa7e874661473c825e",
+        "rendered": true,
+        "identity": "scene-particles-bounce-hollow-sparkle-over:7a93c2b87a78e79ab0ed0d766ce5fa87a63ae6a95a7601414d41bc3ff5cba497",
+        "verdict": "pass",
+        "observation": "多色底图前排列着中心透底的明亮小环，两帧的局部环位和明暗均不同。",
+        "code": "F33"
+      }
+    },
+    "screen-rebuild-radial-smear-luma-levels-alpha-protect": {
+      "r1": {
+        "id": "screen-rebuild-radial-smear-luma-levels-alpha-protect",
+        "round": 0,
+        "answer_sha256": "8b3a50f26eabcb3bcc7db9fa34e1f9f0f57707667573603f65fb77fbd7fb0d25",
+        "rendered": true,
+        "identity": "screen-rebuild-radial-smear-luma-levels-alpha-protect:7bd3c68eca4d91d06024d1766dd1a11b0141366ff43efd3dd4e7808e0dc4e2ae",
+        "verdict": "partial",
+        "observation": "圆盘与彩色背景格子仍能分辨，亮度分阶可见；右下有大块黑色拖痕，围绕中心的径向拖影很弱。",
+        "code": "F02"
+      },
+      "remix": {
+        "id": "screen-rebuild-radial-smear-luma-levels-alpha-protect",
+        "round": 0,
+        "answer_sha256": "9e9788ffc5150125846462114424cbc7dddbef219e01e59b9746d73e52e576a9",
+        "rendered": true,
+        "identity": "screen-rebuild-radial-smear-luma-levels-alpha-protect:4004cb7b10df3ac3852f09285d9c2d6b1f5c448b55b171d462b609b7f07c7f65",
+        "verdict": "fail",
+        "observation": "近黑色格纹隐约可见，彩色场景圆盘及径向拖影和亮度层级均缺失。",
+        "code": "F28"
+      },
+      "r3": {
+        "id": "screen-rebuild-radial-smear-luma-levels-alpha-protect",
+        "round": 0,
+        "answer_sha256": "2c072030a4e4b504a2598670e931768d64d6f0e7b6dd4f252a912b1654b1add1",
+        "rendered": true,
+        "identity": "screen-rebuild-radial-smear-luma-levels-alpha-protect:883c6ceed872af0404060b5e847a5392f6a344e961a631ae94126153c119edd2",
+        "verdict": "pass",
+        "observation": "保留圆盘、格纹和多色背景，盘内外有顺着中心方向延伸的拖痕，亮带与阴影均呈明显分阶。",
+        "code": "F16"
+      }
+    },
+    "scene-light-ringlamp-toon-foliage-bounce": {
+      "r1": {
+        "id": "scene-light-ringlamp-toon-foliage-bounce",
+        "round": 0,
+        "answer_sha256": "50e47df031a35d00888e9c6664e06f3553edf7388b83ae48b60f27bac5907376",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "remix": {
+        "id": "scene-light-ringlamp-toon-foliage-bounce",
+        "round": 0,
+        "answer_sha256": "3574a3053f41ee8b41b114bd752a1ef571b67944d9fdbd738dad2c806d883ff4",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "scene-light-ringlamp-toon-foliage-bounce",
+        "round": 0,
+        "answer_sha256": "ca04099cc21238be42b4ce9587a10fa473a4dcb3f3bc877147bbe5a8a71a38f5",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      }
+    },
+    "scene-sky-aurora-cirrus-forward-light-ocean-line": {
+      "r1": {
+        "id": "scene-sky-aurora-cirrus-forward-light-ocean-line",
+        "round": 0,
+        "answer_sha256": "ec2ea56309e94cf0ddd2d584cbe74fefd02a933958038dad4e916cf36fbfa375",
+        "rendered": true,
+        "identity": "scene-sky-aurora-cirrus-forward-light-ocean-line:3e27ef3b3a897e6bdfc562814aab46bca788767c6803705f934abef3a44502e7",
+        "verdict": "partial",
+        "observation": "画面中部有淡青色极光幕，下方有水平海面，大片灰云盖过夜空，海上没有清楚的对应反光。",
+        "code": "F08"
+      },
+      "remix": {
+        "id": "scene-sky-aurora-cirrus-forward-light-ocean-line",
+        "round": 0,
+        "answer_sha256": "9862c736545e5acc03c93bb46647cf7c1489e234514843056ca43a7950bef2df",
+        "rendered": true,
+        "identity": "scene-sky-aurora-cirrus-forward-light-ocean-line:94fab6c12a6cb6878560f2cea67eb95eed134cc480af2d7afb602b6c4175ae70",
+        "verdict": "fail",
+        "observation": "深蓝细网格上只有水平亮带和一条细绿线，没有极光帘和海面场景。",
+        "code": "F38"
+      },
+      "r3": {
+        "id": "scene-sky-aurora-cirrus-forward-light-ocean-line",
+        "round": 0,
+        "answer_sha256": "ec2ea56309e94cf0ddd2d584cbe74fefd02a933958038dad4e916cf36fbfa375",
+        "rendered": true,
+        "identity": "scene-sky-aurora-cirrus-forward-light-ocean-line:3e27ef3b3a897e6bdfc562814aab46bca788767c6803705f934abef3a44502e7",
+        "verdict": "partial",
+        "observation": "画面中部有淡青色极光幕，下方有水平海面，大片灰云盖过夜空，海上没有清楚的对应反光。",
+        "code": "F08"
+      }
+    },
+    "surf-m-knurled-brass-ball-wet-studio": {
+      "r1": {
+        "id": "surf-m-knurled-brass-ball-wet-studio",
+        "round": 0,
+        "answer_sha256": "9ff2a3ff7087bad31d9cd7c0ce8fd3f565e3a92f3c4a2e341201d8fdf0fcea17",
+        "rendered": true,
+        "identity": "surf-m-knurled-brass-ball-wet-studio:0bb8360a7379da58a41d7d6f8bf73ab0b6cccc8823d00d654987453d07223bf3",
+        "verdict": "partial",
+        "observation": "暗底上有明确黄铜球与高光，水平方向宽纹横穿球面，缺少交错菱纹和局部潮湿亮点。",
+        "code": "F14"
+      },
+      "remix": {
+        "id": "surf-m-knurled-brass-ball-wet-studio",
+        "round": 0,
+        "answer_sha256": "125968c701112febccfb4cd9caee38c81564e61686be83ec2ee4394fc0ffb2dc",
+        "rendered": true,
+        "identity": "surf-m-knurled-brass-ball-wet-studio:8d50c0ebcd264962b46d1b0d4794a7748bf8819362f37d9d6ce4a10824cd1839",
+        "verdict": "fail",
+        "observation": "灰褐色场上只有微弱点圈，看不到有体积、反光和滚花表面的黄铜球。",
+        "code": "F24"
+      },
+      "r3": {
+        "id": "surf-m-knurled-brass-ball-wet-studio",
+        "round": 0,
+        "answer_sha256": "b82930bac70acd549a902f2973c85d927d3e0b10e979e6e2ac461e608d6bed4b",
+        "rendered": true,
+        "identity": "surf-m-knurled-brass-ball-wet-studio:728bd250d7d105ae7596925867196c03b005724982ef96147eca71f69ff636b9",
+        "verdict": "partial",
+        "observation": "暗底黄铜球的轮廓、体积和局部亮斑清楚，球面却由粗纵向沟纹覆盖，缺少交错滚花。",
+        "code": "F04"
+      }
+    },
+    "surf-t-fishnet-chart-weather-orm": {
+      "r1": {
+        "id": "surf-t-fishnet-chart-weather-orm",
+        "round": 0,
+        "answer_sha256": "c396d134f413902d639cad09d56bffc104dc58abb579164ea05ce686b9afc424",
+        "rendered": true,
+        "identity": "surf-t-fishnet-chart-weather-orm:fca78f7e10c0f61da785828bb9f2671f96e803b843ae6e71248c2e519b06b4b1",
+        "verdict": "fail",
+        "observation": "亮绿色平面仅有分散的小黄点和粉点，整幅未见连续相交的网绳。",
+        "code": "F15"
+      },
+      "remix": {
+        "id": "surf-t-fishnet-chart-weather-orm",
+        "round": 0,
+        "answer_sha256": "f6b490e534adb4325a8bf0544323a0ae4aa5de0b7cb093586e5466fd44c2e3ec",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "surf-t-fishnet-chart-weather-orm",
+        "round": 0,
+        "answer_sha256": "528fb5f16e0160daff429daca777d48a1b0e448fc4c2c55aa5926a799da02c5c",
+        "rendered": true,
+        "identity": "surf-t-fishnet-chart-weather-orm:a96ee6e3407f1bc4364744f54d08dc961c884129f397e0e0e602758f061f7933",
+        "verdict": "fail",
+        "observation": "小色点规则散落在绿底上，没有相连的对角绳和绳结。",
+        "code": "F17"
+      }
+    },
+    "mesh-corrugated-triplanar-oxidized-macro-toon": {
+      "r1": {
+        "id": "mesh-corrugated-triplanar-oxidized-macro-toon",
+        "round": 0,
+        "answer_sha256": "ca28183d88d780a0a4a24b704a0047d0dc42d000112a48f1c6ddb780d3abd0b9",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "remix": {
+        "id": "mesh-corrugated-triplanar-oxidized-macro-toon",
+        "round": 0,
+        "answer_sha256": "f4adc743ff0f6bda2bb53cbeda8f08378f6ebd87036cc07794961e7f173bcab7",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "mesh-corrugated-triplanar-oxidized-macro-toon",
+        "round": 0,
+        "answer_sha256": "72943d1515af4fca82a9d29c357c73b397f95d4dc304deb2a84b73bb3672375f",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      }
+    },
+    "grid-excitable-depthbarrier-stripes-thermal": {
+      "r1": {
+        "id": "grid-excitable-depthbarrier-stripes-thermal",
+        "round": 0,
+        "answer_sha256": "8c35467f038c579c2d5067eb49527db45604b0f3c170117f58f57d4777c4ffc0",
+        "rendered": true,
+        "identity": "grid-excitable-depthbarrier-stripes-thermal:9bfc8dafd3453645a06720d7fd9550f44d3f750603175d6999de7a675167b234",
+        "verdict": "partial",
+        "observation": "起伏的细条带保留了暗底和青色边缘，峰部仍呈低亮青色，没有升至暖橙色。",
+        "code": "F07"
+      },
+      "remix": {
+        "id": "grid-excitable-depthbarrier-stripes-thermal",
+        "round": 0,
+        "answer_sha256": "899b3ba390a6a6e18bb1270c5d73617ea53a657cb9d4ea04493bd3b8318591bd",
+        "rendered": true,
+        "identity": "grid-excitable-depthbarrier-stripes-thermal:0b823ab2538d8c07724346f54425ee7575c0106dc9945a0ed500c6d5f4f288fa",
+        "verdict": "partial",
+        "observation": "有明显弯曲的反应场条带，但整幅只有暗蓝与浅青两个主要色阶，未出现暖色热峰。",
+        "code": "F11"
+      },
+      "r3": {
+        "id": "grid-excitable-depthbarrier-stripes-thermal",
+        "round": 0,
+        "answer_sha256": "da52eae77c147ca075304d735eb07662428a00cdf110c0bbdaff11003cc32fa2",
+        "rendered": true,
+        "identity": "grid-excitable-depthbarrier-stripes-thermal:fd5d457a57988b90708e381814467f24cf57d1e84b6dec74e8ac8766b77a2724",
+        "verdict": "pass",
+        "observation": "弯曲条带清楚地划出反应场，深蓝底、青边和橙色峰值沿同一条带渐次分布。",
+        "code": "F29"
+      }
+    },
+    "screen-hud-crescent-lcd-segments-orbital-badges-cast-shadow": {
+      "r1": {
+        "id": "screen-hud-crescent-lcd-segments-orbital-badges-cast-shadow",
+        "round": 0,
+        "answer_sha256": "0b8e9b7014e80e964319bd5bc37ffa1a70666b772d7845ed329faa1dda57a1d2",
+        "rendered": true,
+        "identity": "screen-hud-crescent-lcd-segments-orbital-badges-cast-shadow:bf5e420f3aacd2ee76e98bc302ec41a64fdf70d9c1bc651838b7cfe38524681f",
+        "verdict": "fail",
+        "observation": "深色渐变背景上看不到弯月图形，横条和偏移阴影也不可见。",
+        "code": "F39"
+      },
+      "remix": {
+        "id": "screen-hud-crescent-lcd-segments-orbital-badges-cast-shadow",
+        "round": 0,
+        "answer_sha256": "00e7a5de4bece1c59fcb93c27547858952fb2750cbb77f93a5e35261d144205f",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "screen-hud-crescent-lcd-segments-orbital-badges-cast-shadow",
+        "round": 0,
+        "answer_sha256": "3e1da308aa20464f47a71b232496e1948924cb592e968662329aa7a40c6dcdec",
+        "rendered": true,
+        "identity": "screen-hud-crescent-lcd-segments-orbital-badges-cast-shadow:57eac5815d5518efb342f08c4d9d23644767c742363a30865f27f9a4e418a56c",
+        "verdict": "fail",
+        "observation": "两帧都是空的深蓝底，六个环形排布的弯月与内部横条均缺失。",
+        "code": "F22"
+      }
+    },
+    "scene-particles-bounce-diamond-heat-ramp-screen": {
+      "r1": {
+        "id": "scene-particles-bounce-diamond-heat-ramp-screen",
+        "round": 0,
+        "answer_sha256": "e8f3da3a67f3568d23a48ab2c09229c30350e69e24f2ef34859ffcc99e3b9376",
+        "rendered": true,
+        "identity": "scene-particles-bounce-diamond-heat-ramp-screen:b1fdb3a22ebf20cee7b2887059103d906503f91bf117c9996a7eb29f884512c0",
+        "verdict": "pass",
+        "observation": "可见彩色底图上密集发亮的四角闪片，芯浅黄、边缘偏橙红，两帧能看到位置和亮斑的变化。",
+        "code": "F09"
+      },
+      "remix": {
+        "id": "scene-particles-bounce-diamond-heat-ramp-screen",
+        "round": 0,
+        "answer_sha256": "5def3aaf6acbfbdcf644be9420bd04edfffb8facb1c7ed82e0c58bed537373c4",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "scene-particles-bounce-diamond-heat-ramp-screen",
+        "round": 0,
+        "answer_sha256": "efc5b1d0337c9d5ded66c1c0b2e671de33966699e06c13296723c69180624774",
+        "rendered": true,
+        "identity": "scene-particles-bounce-diamond-heat-ramp-screen:5f31aa90d442dd3d314995abe030c106312cac269d6511ace66f920597884ab4",
+        "verdict": "pass",
+        "observation": "彩色场景前能看到四棱或菱状粒子，中心更亮，向边缘转金红，两帧的亮点分布发生变化。",
+        "code": "F30"
+      }
+    },
+    "screen-rebuild-radial-smear-warm-crossprocess-near-depth": {
+      "r1": {
+        "id": "screen-rebuild-radial-smear-warm-crossprocess-near-depth",
+        "round": 0,
+        "answer_sha256": "af0c8620c0b2c88141ce2c6faa23d14f57e1bae1120d9ef607579136960ebd9e",
+        "rendered": true,
+        "identity": "screen-rebuild-radial-smear-warm-crossprocess-near-depth:0a65a56c25ae46bb2c65d4954788a71640b6e0a0793828a7318b99e2b5cef6e1",
+        "verdict": "pass",
+        "observation": "保留底图圆盘的空间层次，盘上高光偏暖、周围暗部偏青；近景的径向拖亮明显强于远处。",
+        "code": "F34"
+      },
+      "remix": {
+        "id": "screen-rebuild-radial-smear-warm-crossprocess-near-depth",
+        "round": 0,
+        "answer_sha256": "04646be52de3c0cef097e71166ac64143698c9e7e17fa4361f25b94fc3d40935",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "screen-rebuild-radial-smear-warm-crossprocess-near-depth",
+        "round": 0,
+        "answer_sha256": "349000e120deb16683b953e9ac63d00b308bbb36c9c9cae87e48bda2c1db866d",
+        "rendered": true,
+        "identity": "screen-rebuild-radial-smear-warm-crossprocess-near-depth:dc49dc2b20c8856015eb144691b4fe0652ca55b012b59f7b13e735a3e0f3eba0",
+        "verdict": "pass",
+        "observation": "橙色近景高光、偏青的环境暗部及底图层次保持，近景圆盘的放射拖痕比背景明显。",
+        "code": "F10"
+      }
+    },
+    "scene-light-ringlamp-roughdiffuse-blinds-hemi": {
+      "r1": {
+        "id": "scene-light-ringlamp-roughdiffuse-blinds-hemi",
+        "round": 0,
+        "answer_sha256": "b0fede5bcbd71c939d9c34b6d8f00e29312f2a78a5272e0f9caac0adfaf53117",
+        "rendered": true,
+        "identity": "scene-light-ringlamp-roughdiffuse-blinds-hemi:3b1a9cb6cee24e5c95c999012c23cda2dafc4a0045032e6ccf8064cabcb5fee3",
+        "verdict": "partial",
+        "observation": "底图和冷暖层次可见，下方有局部柔亮反射；百叶应当形成的一系列软边亮暗带不够清楚。",
+        "code": "F35"
+      },
+      "remix": {
+        "id": "scene-light-ringlamp-roughdiffuse-blinds-hemi",
+        "round": 0,
+        "answer_sha256": "96b948a21c90fcbf0506266e8083dde045ba47d2e8a4a329604903590fa03b30",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "scene-light-ringlamp-roughdiffuse-blinds-hemi",
+        "round": 0,
+        "answer_sha256": "b2965f6ca128e593274ffedd0e245e7113c344750497d51847a715c08a8212fe",
+        "rendered": true,
+        "identity": "scene-light-ringlamp-roughdiffuse-blinds-hemi:3a1848669ea119254ffe0549b35a789e8a771ade215b109efbee39de32ff753c",
+        "verdict": "partial",
+        "observation": "底图和冷暖照明仍可辨，斜向色带很淡，圆盘缺乏能辨认的百叶明暗条与粗糙反光。",
+        "code": "F18"
+      }
+    },
+    "scene-sky-day-cirrus-silver-lining-city": {
+      "r1": {
+        "id": "scene-sky-day-cirrus-silver-lining-city",
+        "round": 0,
+        "answer_sha256": "891f840bbeec0cf63e3ceb6159902c419680f7cc864d5cfe0c9766be5ebd4f79",
+        "rendered": true,
+        "identity": "scene-sky-day-cirrus-silver-lining-city:a34c750dcfe3935ec6264e43145201b79533040964a0f71e20b4099ad1b39afe",
+        "verdict": "partial",
+        "observation": "有蓝白天空和高低起伏的城市轮廓，但云近似团块，太阳盘以及斜长云丝的银边难以辨认。",
+        "code": "F23"
+      },
+      "remix": {
+        "id": "scene-sky-day-cirrus-silver-lining-city",
+        "round": 0,
+        "answer_sha256": "a8c0397005d6023b95f6e5afa9b40b07f705e0d6d5905888e8c57658c5405b12",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "scene-sky-day-cirrus-silver-lining-city",
+        "round": 0,
+        "answer_sha256": "891f840bbeec0cf63e3ceb6159902c419680f7cc864d5cfe0c9766be5ebd4f79",
+        "rendered": true,
+        "identity": "scene-sky-day-cirrus-silver-lining-city:a34c750dcfe3935ec6264e43145201b79533040964a0f71e20b4099ad1b39afe",
+        "verdict": "partial",
+        "observation": "有蓝白天空和高低起伏的城市轮廓，但云近似团块，太阳盘以及斜长云丝的银边难以辨认。",
+        "code": "F23"
+      }
+    },
+    "surf-m-knurled-brass-roller-dust-rim": {
+      "r1": {
+        "id": "surf-m-knurled-brass-roller-dust-rim",
+        "round": 0,
+        "answer_sha256": "2f099ae80013977405b321e541d6d77fc708dcb71a693433fcc80d3a4c88afe0",
+        "rendered": true,
+        "identity": "surf-m-knurled-brass-roller-dust-rim:ae427ae0b833c3bbae8555af8358038f5f31134a9a64f10e9a6f09258c6c003f",
+        "verdict": "partial",
+        "observation": "暗灰背景上有截平的竖直黄铜柱与外沿光，但表面是宽纵条，未辨出滚花及凹处灰尘。",
+        "code": "F41"
+      },
+      "remix": {
+        "id": "surf-m-knurled-brass-roller-dust-rim",
+        "round": 0,
+        "answer_sha256": "876a47e6171476d6026026c592325f3f0ba56eb469a64b51890323719845d754",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "surf-m-knurled-brass-roller-dust-rim",
+        "round": 0,
+        "answer_sha256": "2d0af8b325eee6c9cbe49ee31ffd779a1f48d390b0d4174f684bc17c9773980f",
+        "rendered": true,
+        "identity": "surf-m-knurled-brass-roller-dust-rim:3b0de87a754e4325221fc068e17d603119e06cc82076ad007d73ff2d0f5e2066",
+        "verdict": "pass",
+        "observation": "上下截平的竖直黄铜辊清楚可见，密集暗亮滚纹、偏暖灰的斑块及右侧浅色轮廓均可辨别。",
+        "code": "F05"
+      }
+    },
+    "surf-t-fishnet-polar-inlay-albedo": {
+      "r1": {
+        "id": "surf-t-fishnet-polar-inlay-albedo",
+        "round": 0,
+        "answer_sha256": "048ec64d792f53a4847df8fe3c1a2afb96e2835f59a4f38c2673106011f39c18",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "remix": {
+        "id": "surf-t-fishnet-polar-inlay-albedo",
+        "round": 0,
+        "answer_sha256": "4f2d69d630e485d0337fa05817bd9dfc00b790265b0a10215939567e7ccc6b64",
+        "rendered": true,
+        "identity": "surf-t-fishnet-polar-inlay-albedo:1c7fb7dbb806545588b35a40ef0bae61f9a5af6bf1bcbce6ef1237d83043902d",
+        "verdict": "fail",
+        "observation": "两帧均近乎浅褐平涂，没有受限的环形饰片和围绕中心的网纹。",
+        "code": "F19"
+      },
+      "r3": {
+        "id": "surf-t-fishnet-polar-inlay-albedo",
+        "round": 0,
+        "answer_sha256": "30e316a7782db57f2ed99b2260afe58f0767ed009b648628c558d48c465fe4e1",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      }
+    },
+    "mesh-corrugated-mirror-printed-height-wrap": {
+      "r1": {
+        "id": "mesh-corrugated-mirror-printed-height-wrap",
+        "round": 0,
+        "answer_sha256": "6a4e26ba24180c8c2a0cf1611b19963c9161aae4aa0a2146b37f7ae809644087",
+        "rendered": true,
+        "identity": "mesh-corrugated-mirror-printed-height-wrap:03bbb1a78ec0a565d8faa760efdbd1a724ec6c69037243a8a5fc339b84f9691a",
+        "verdict": "pass",
+        "observation": "矩形板边缘具有连续起伏，红绿紫叠印沿板面成对反向重复，明暗随波峰平滑转折。",
+        "code": "F37"
+      },
+      "remix": {
+        "id": "mesh-corrugated-mirror-printed-height-wrap",
+        "round": 0,
+        "answer_sha256": "b4321435920469f9701bd974469f45ff336b1e6ae0e46d1d243fd0143198e8d2",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "mesh-corrugated-mirror-printed-height-wrap",
+        "round": 0,
+        "answer_sha256": "6a4e26ba24180c8c2a0cf1611b19963c9161aae4aa0a2146b37f7ae809644087",
+        "rendered": true,
+        "identity": "mesh-corrugated-mirror-printed-height-wrap:03bbb1a78ec0a565d8faa760efdbd1a724ec6c69037243a8a5fc339b84f9691a",
+        "verdict": "pass",
+        "observation": "矩形板边缘具有连续起伏，红绿紫叠印沿板面成对反向重复，明暗随波峰平滑转折。",
+        "code": "F37"
+      }
+    },
+    "grid-excitable-depthbarrier-dual_drop-dye": {
+      "r1": {
+        "id": "grid-excitable-depthbarrier-dual_drop-dye",
+        "round": 0,
+        "answer_sha256": "fb87eeaaba6516222861a26d51f51127e3ddfeecd1b5bcddcda5aff9e0e4e4c7",
+        "rendered": true,
+        "identity": "grid-excitable-depthbarrier-dual_drop-dye:6b10d213485f1b61972e8c0815bd79ba6f0f1550156778b6e9baf53ca19d7565",
+        "verdict": "fail",
+        "observation": "底图和中央圆盘非常清楚，但没有辨出叠在其上的两个分离椭圆染料影响区。",
+        "code": "F32"
+      },
+      "remix": {
+        "id": "grid-excitable-depthbarrier-dual_drop-dye",
+        "round": 0,
+        "answer_sha256": "a7af3b9939f6bd1cba799d4234e22a84602396bbce1fe9f6fdd3d4e334938553",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "grid-excitable-depthbarrier-dual_drop-dye",
+        "round": 0,
+        "answer_sha256": "bad2c5bc5bfc0d9668612ad7f84c7e19bf40dad354fe59eaa3488f0028bd8d4b",
+        "rendered": true,
+        "identity": "grid-excitable-depthbarrier-dual_drop-dye:58c9bd0c621cc93652909a2fd4b52565b256f9028409522302dc8de4a354e601",
+        "verdict": "fail",
+        "observation": "大圆盘和格纹底图被整体压暗，未辨出两个分离椭圆内各自独立的吸收边界。",
+        "code": "F36"
+      }
+    },
+    "scene-particles-bounce-mote-local-tint-soft-depth": {
+      "r1": {
+        "id": "scene-particles-bounce-mote-local-tint-soft-depth",
+        "round": 0,
+        "answer_sha256": "b98e3856c254e1f486ba1a33948d9c6a09e9f5588fc2cbbeb87a6fc87bbaf796",
+        "rendered": true,
+        "identity": "scene-particles-bounce-mote-local-tint-soft-depth:96f10df35f1973a9c1cdf53ff16e157f34360282c340abebe29597c7d2b647db",
+        "verdict": "pass",
+        "observation": "圆光粒叠在可辨的格纹场景上，亮芯偏暖或近白，软晕随不同底色偏青或粉。",
+        "code": "F26"
+      },
+      "remix": {
+        "id": "scene-particles-bounce-mote-local-tint-soft-depth",
+        "round": 0,
+        "answer_sha256": "d21404174238226c0d1dce2373c93f438086b9f9f047986d10b83ada99bc511a",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "scene-particles-bounce-mote-local-tint-soft-depth",
+        "round": 0,
+        "answer_sha256": "9b23c95aa0b276e659e678cd021931d77bf89dd06ea8c9598438b3a8200d804b",
+        "rendered": true,
+        "identity": "scene-particles-bounce-mote-local-tint-soft-depth:e45f2d5cfbb6dd83185959fad950ff91095efb20bd9e5a199542606d44cdfd3e",
+        "verdict": "pass",
+        "observation": "底图上分布一层柔边圆光粒，亮芯偏暖白，周围能看出绿、粉和蓝紫的场景染色。",
+        "code": "F06"
+      }
+    },
+    "scene-light-ringlamp-lambert-screenshadow-rim": {
+      "r1": {
+        "id": "scene-light-ringlamp-lambert-screenshadow-rim",
+        "round": 0,
+        "answer_sha256": "112359bfbe5bd06b40a175a0e57921cf0ec3b1feb36c0f65df9e5b3786d88842",
+        "rendered": true,
+        "identity": "scene-light-ringlamp-lambert-screenshadow-rim:7e00c47b45e8b34e397aa57855cf487eeabbdc72068a98cdd5d53dacd7ab9752",
+        "verdict": "pass",
+        "observation": "底图上的圆形体有左亮右暗的反射层次，侧下方压暗，外沿有连续的冷色补光。",
+        "code": "F31"
+      },
+      "remix": {
+        "id": "scene-light-ringlamp-lambert-screenshadow-rim",
+        "round": 0,
+        "answer_sha256": "98054ca04c23a811b10023596ef3c1e97e6471f9d05d3b95df252b02737fba7e",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "scene-light-ringlamp-lambert-screenshadow-rim",
+        "round": 0,
+        "answer_sha256": "ec03a7b99c469b9eb978c7bed957a8d9785a32331e9373af984169797dd45c24",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      }
+    },
+    "scene-sky-moon-cirrus-through-cloud-ridge": {
+      "r1": {
+        "id": "scene-sky-moon-cirrus-through-cloud-ridge",
+        "round": 0,
+        "answer_sha256": "90287db87e9abdab28a5b782ea38d55e8ef57231fc736aebaf347354ec6dfc41",
+        "rendered": true,
+        "identity": "scene-sky-moon-cirrus-through-cloud-ridge:1e740d448f68595fdc904d2c419649848209282fba1e26f2f5c1a442f1de4d9e",
+        "verdict": "partial",
+        "observation": "弦月、星点和深浅两层山脊清楚，但天空覆盖均匀灰噪状云层，缺少擦过月面的细长云丝。",
+        "code": "F27"
+      },
+      "remix": {
+        "id": "scene-sky-moon-cirrus-through-cloud-ridge",
+        "round": 0,
+        "answer_sha256": "db5691c3b197c3ae1b13a6caabd1fca775bcab3cf39ee246e24831c66c38747d",
+        "rendered": false,
+        "verdict": "unrendered",
+        "observation": "GPU 未产生可评画面。"
+      },
+      "r3": {
+        "id": "scene-sky-moon-cirrus-through-cloud-ridge",
+        "round": 0,
+        "answer_sha256": "1816f8139285a5c1f764e47676d22e0e9fd969323de6673a876e77b8a94a10d1",
+        "rendered": true,
+        "identity": "scene-sky-moon-cirrus-through-cloud-ridge:dd6c806e33ca92fc84b4f4328454e7200ec2c8dffcd2a780128b0e8b685082a2",
+        "verdict": "partial",
+        "observation": "弦月及前后层次不同的山脊保留，天空呈灰色斑团，卷云缺乏细丝和横向掠过的外观。",
+        "code": "F40"
+      }
+    }
+  },
+  "denominator": 25
+}

@@ -1,0 +1,31 @@
+@@ init.frag
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+void main(){vec2 uv=gl_FragCoord.xy/u_resolution;vec2 cell=floor(uv*vec2(7,5)),q=fract(uv*vec2(7,5))-.5;vec2 shift=.19*sin(mat2(1.3,2.1,3.7,1.1)*cell+.7);float seed=1.-smoothstep(.12,.28,length(q-shift));fragColor=vec4(seed,0,0,1);}
+@@ step.frag
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+vec2 at(ivec2 p,ivec2 center,ivec2 sz){return texelFetch(u_buffer,((p%sz)+sz)%sz,0).rg;}
+void main(){
+    ivec2 center=ivec2(gl_FragCoord.xy),sz=textureSize(u_buffer,0);
+    vec2 q=texelFetch(u_buffer,center,0).rg;
+    vec2 lap=at(center+ivec2(1,0),center,sz)+at(center-ivec2(1,0),center,sz)+
+             at(center+ivec2(0,1),center,sz)+at(center-ivec2(0,1),center,sz)-4.*q;
+    float state=q.x,rate=(q.y+1e-7)*.24+lap.x*2.9;float restored=1.-smoothstep(.018,.106,rate);float membrane=state*(1.-restored)+restored*min(state+.035,1.);float damaged=1.-smoothstep(.035,.18,membrane);vec2 field=vec2(membrane,damaged);fragColor=vec4(mix(field,vec2(0),.22*restored),1);}
+@@ display.frag
+#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform sampler2D u_color,u_depth,u_normal,u_aux,u_buffer;
+out vec4 fragColor;
+float field(vec2 s){return s.x;}
+void main(){vec2 uv=gl_FragCoord.xy/u_resolution;float f=field(texelFetch(u_buffer,ivec2(gl_FragCoord.xy),0).rg);float p=f*9.;float line=1.-smoothstep(.025,.14,abs(fract(p+.5)-.5));vec3 c=mix(vec3(.04,.15,.25),vec3(.79,.62,.20),line);fragColor=vec4(mix(vec3(.19,.16,.15),c,1.-smoothstep(.045,.13,length(uv-vec2(.5)))),1.);}

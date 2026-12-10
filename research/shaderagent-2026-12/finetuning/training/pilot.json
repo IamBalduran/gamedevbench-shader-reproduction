@@ -1,0 +1,53 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "arm": "pilot",
+  "source_receipt_sha256": "4203b21870b26324436d29433a5ab0cde412ef2817cf9173b7d4eacb3acf25ee",
+  "source_config_sha256": "bb32953889afec2c22d3842ce221048b40e31147e066a6e36ab9fa5c2e520e5e",
+  "config": {
+    "rank": 32,
+    "alpha": 64,
+    "seed": 2711,
+    "learning_rate": 3e-05,
+    "epochs": 1,
+    "max_sequence_length": 8192,
+    "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+    "warmup_fraction": 0.03,
+    "min_lr_fraction": 0.1,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "effective_batch_rows": 32,
+    "dropout": 0.05,
+    "weight_decay": 0.0,
+    "clip_norm": 1.0,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "adam_epsilon": 1e-08,
+    "microbatch_token_budget": 4096
+  },
+  "receipt": {
+    "precision": "BF16 frozen base, FP32 adapters with BF16 autocast",
+    "adapter_config_sha256": "4074423ad6181467c696841b7cd8eb32d008846fa44697b05195eb9924cdf027",
+    "adapter_sha256": "1760dff32bb76ca2db6f4ab15225b4e5268312c4b15f2420f79392c9ac563a1e",
+    "epochs": 1,
+    "input_tokens_per_epoch": 1840564,
+    "supervised_tokens_per_epoch": 1143556,
+    "rows": 1600,
+    "updates": 50,
+    "trainable_parameters": 80740352,
+    "protocol_sha256": "cd0d626a59c7e690ce9497575036c7e0d7d48a41e748a3a3f18440208651f391",
+    "metrics_sha256": "01dab92752fd79cd6b5e673550c1e19f6ff99321a8f3b6733ddf09acd187c96d",
+    "peak_allocated_bytes": 55956329472,
+    "microbatches": 560
+  },
+  "parent_adapter_sha256": "071757e4a896512fc184043822b4d2760ef38dc71eb47ceeecfc03e1f32488bb"
+}
